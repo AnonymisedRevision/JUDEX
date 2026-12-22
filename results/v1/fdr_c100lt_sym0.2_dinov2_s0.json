@@ -1,0 +1,160 @@
+{
+ "data": "c100lt_sym0.2",
+ "feat": "dinov2",
+ "seed": 0,
+ "frac_null": 0.7214586255259468,
+ "frac_harmful_noisy": 0.992497320471597,
+ "frac_harmful_clean": 0.10417939097809964,
+ "corr_S_E": 0.9643526564422498,
+ "sign_rule": {
+  "discoveries": 4026,
+  "fdp": 0.08867362146050671,
+  "noisy_recall": 0.9771346909610575
+ },
+ "tests": [
+  {
+   "q": 0.01,
+   "proc": "BY",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.01,
+   "proc": "BH",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.01,
+   "proc": "BH-normal",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.01,
+   "proc": "BY-normal",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.05,
+   "proc": "BY",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.05,
+   "proc": "BH",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.05,
+   "proc": "BH-normal",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.05,
+   "proc": "BY-normal",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.1,
+   "proc": "BY",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.1,
+   "proc": "BH",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.1,
+   "proc": "BH-normal",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.1,
+   "proc": "BY-normal",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.2,
+   "proc": "BY",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.2,
+   "proc": "BH",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.2,
+   "proc": "BH-normal",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  },
+  {
+   "q": 0.2,
+   "proc": "BY-normal",
+   "discoveries": 0,
+   "fdp": 0.0,
+   "power": 0.0,
+   "frac_noisy": NaN,
+   "noisy_recall": 0.0
+  }
+ ]
+}

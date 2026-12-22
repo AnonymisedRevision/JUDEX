@@ -1,0 +1,8 @@
+{"data": "c100lt_real", "seed": 0, "method": "none", "epochs": 60, "removed": 0, "acc": 0.5366, "time": 488.7303891181946, "tiers": [0.6615, 0.634, 0.5275, 0.469, 0.391], "tail": 0.43}
+{"data": "c100lt_real", "seed": 0, "method": "pjx", "epochs": 60, "removed": 4443, "acc": 0.5998, "time": 336.9667727947235, "tiers": [0.7755, 0.696, 0.596, 0.519, 0.4125], "tail": 0.46575}
+{"data": "c100lt_real", "seed": 0, "method": "enn", "epochs": 60, "removed": 4330, "acc": 0.6001, "time": 339.9837839603424, "tiers": [0.7855, 0.6995, 0.5895, 0.52, 0.406], "tail": 0.463}
+{"data": "c100lt_real", "seed": 0, "method": "oracle", "epochs": 60, "removed": 3906, "acc": 0.616, "time": 341.3282063007355, "tiers": [0.799, 0.717, 0.6055, 0.5365, 0.422], "tail": 0.47925}
+{"data": "c100lt_real", "seed": 0, "method": "cl", "epochs": 60, "removed": 2072, "acc": 0.5735, "time": 383.36175894737244, "tiers": [0.7335, 0.6635, 0.5665, 0.4985, 0.4055], "tail": 0.452}
+{"data": "c100lt_real", "seed": 0, "method": "loocv_bz", "epochs": 60, "removed": 5251, "acc": 0.593, "time": 284.0979473590851, "tiers": [0.783, 0.7055, 0.5725, 0.501, 0.403], "tail": 0.452}
+{"data": "c100lt_real", "seed": 0, "method": "aum", "epochs": 60, "removed": 3690, "acc": 0.6006, "time": 540.2032079696655, "tiers": [0.7775, 0.7055, 0.591, 0.5075, 0.4215], "tail": 0.4645}
+{"data": "c100lt_real", "seed": 0, "method": "knnshap_self", "epochs": 60, "removed": 3318, "acc": 0.5925, "time": 581.983142375946, "tiers": [0.7625, 0.691, 0.578, 0.51, 0.421], "tail": 0.4655}

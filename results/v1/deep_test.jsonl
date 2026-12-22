@@ -1,0 +1,1 @@
+{"data": "c100lt_real", "seed": 0, "method": "none", "epochs": 2, "removed": 0, "acc": 0.2374, "time": 69.34997701644897, "tiers": [0.308, 0.247, 0.221, 0.2215, 0.1895], "tail": 0.2055}
