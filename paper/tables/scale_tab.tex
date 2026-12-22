@@ -1,0 +1,18 @@
+\begin{table}[h]
+\centering
+\caption{Scalability on AlleNoise (random subsets of the training titles and the full set): wall-clock time (s) of \JUDEX{} with per-coalition exact search, with one exact global neighbour graph ($L=256$) and with an NN-descent graph (build + coalitions), recall@31 of the approximate lists, sign agreement of the final externalities with the exact version, and precision and recall of the removed set against the corrupted titles (exact version).}
+\label{tab:scale}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrrrcccc@{}}
+\toprule
+$n$ & Exact & Graph & NN-descent & Recall@31 & Agree (graph/NN-d.) & Precision & Recall\\
+\midrule
+25{,}000 & 3 & 0+0 & 28+1 & 0.998 & 0.990/0.990 & 0.154 & 0.413\\
+50{,}000 & 8 & 0+1 & 35+1 & 0.998 & 0.988/0.987 & 0.152 & 0.373\\
+100{,}000 & 39 & 2+2 & 89+1 & 0.997 & 0.987/0.987 & 0.151 & 0.349\\
+200{,}000 & 179 & 8+4 & 193+2 & 0.997 & 0.986/0.986 & 0.146 & 0.318\\
+401{,}848 & 737 & 33+8 & 409+4 & 0.997 & 0.986/0.985 & 0.148 & 0.296\\
+\bottomrule
+\end{tabular}
+\end{table}

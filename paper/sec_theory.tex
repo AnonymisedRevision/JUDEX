@@ -1,0 +1,179 @@
+\section{Theory}
+\label{sec:theory}
+
+This section first shows that peer judging estimates the externality without validation data, and then explains why externalities resolve the noise--tail dilemma that fit scores cannot. Table~\ref{tab:scope} states which estimator, jury and noise model each result covers. Each result is followed by a proof sketch; complete proofs are given in Section~\ref{S-sec:s-proofs} of the supplementary material.
+
+\begin{table}[t]
+\centering
+\caption{Scope of the theoretical results. kNN: the predictor~\eqref{eq:mrknn} with $u(h;x,y)=h(x)_y$. Fixed weights do not depend on the labels. \JUDEX{} as deployed (kNN, $\mu$-coalitions, refined jury) is covered by Theorem~\ref{thm:selfval}, Corollary~\ref{cor:noisy} and Theorem~\ref{thm:separation} in its first round and by Proposition~\ref{prop:refined} afterwards.}
+\label{tab:scope}
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Result & Learner & Coalitions & Jury & Noise\\
+\midrule
+Thm.~\ref{thm:selfval}(a) & any & $\mu$-coalitions & fixed & independent, unbiased $\ut$\\
+Thm.~\ref{thm:selfval}(b) & any & $\mu$-coalitions & fixed & i.i.d.\ data, unbiased $\ut$\\
+Cor.~\ref{cor:noisy}(a,b) & any & $\mu$-coalitions & fixed & class-cond.\ / symmetric\\
+Cor.~\ref{cor:noisy}(c) & kNN & any & fixed & instance-dependent\\
+Prop.~\ref{prop:oracle} & any & $\mu$-coalitions & oracle & class-cond., common rate\\
+Prop.~\ref{prop:refined} & kNN & any & any (refined) & pathwise; with Prop.~\ref{prop:oracle}\\
+Thm.~\ref{thm:truthful} & kNN & fixed & fixed & class-conditional\\
+Prop.~\ref{prop:sign}, Thm.~\ref{thm:separation} & kNN & any fixed family & fixed & class-cond.\ / symmetric\\
+Prop.~\ref{prop:potential} & any & leave-one-out & fixed & any\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{The self-validation identity}
+\label{sec:th-selfval}
+
+\begin{theorem}[Self-validation identity]\label{thm:selfval}
+Assume that (A2) coalitions are drawn independently of the data, (A3) the judging utility is unbiased, $\E[\ut(h;X,\Yt)\mid X,Y]=u(h;X,Y)$ for every predictor $h$, and (A4) $\omega\equiv1$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item \emph{(The dataset at hand.)} Let the observed labels be independent given all features $x$ and clean labels $y$. Then, conditionally on $(x,y)$ and the coalitions $\mathcal{T}$,
+\begin{equation}
+\E\big[\hat\psi_i\mid x,y,\mathcal{T}\big]=\E\big[\hat\psi^\star_i\mid x,y,\mathcal{T}\big],
+\label{eq:selfval-a}
+\end{equation}
+where $\hat\psi^\star_i$ is the same estimate with every juror's label replaced by its clean label (the players keep their observed labels).
+\item \emph{(The population.)} If moreover (A1) $z_1,\dots,z_n$ are i.i.d.\ draws from $\Pt$, then for every $i$
+\begin{multline}
+\E\big[\xi_i(T)\,\big|\,z_i,\ i\in T\big]\\
+=\E\Big[\tfrac{n-1-|T'|}{n}\big(U(T'\cup\{z_i\})-U(T')\big)\,\Big|\,z_i\Big],
+\label{eq:selfval}
+\end{multline}
+where $T'=T\setminus\{i\}$ is a $\mu'$-coalition of the other $n-1$ examples with $\mu'(d\rho)\propto\rho\,\mu(d\rho)$, and the expectation also integrates over these examples. Hence $\E[\hat\psi_i\mid z_i]=\E[\psi_i\mid z_i]$ for the externality of Definition~\ref{def:ext} with coalition law $\mu'$ and size weight $w(s)=(n-1-s)/n$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof sketch.} Fix a coalition $T\ni i$ and a juror $j\notin T$. The predictors $h_T$ and $h_{T\setminus\{i\}}$ depend only on the data inside $T$, and $j$'s label is independent of them. By (A3), the juror's expected score of each predictor is its score under the clean label, which gives (a). Under (A1), the juror is moreover a fresh draw from $\Pt$, exactly like a test point, so its expected score is the clean population utility; there are $n-1-|T'|$ jurors, and conditioning on $i\in T$ tilts the law of $\rho$ to $\mu'$. This gives (b).
+
+Part (a) concerns the realized dataset, and it is the guarantee that matters for keeping or removing $z_i$: the noisy jury estimates, without bias, what the clean labels of the held-out examples of \emph{this} dataset would say about $z_i$. Part (b) averages over datasets and explains why held-out jurors are the right instrument: on average, they measure the effect of $z_i$ on clean test utility under the training distribution. Reweighting the jurors changes this target: with $\omega_j=q(x_j,\yt_j)$ such that $\E_{\Pt}[q\,\ut]=\E_Q[u]$, the same argument gives an unbiased estimate for a deployment distribution $Q$ (Section~\ref{sec:exp-lt}).
+
+\begin{corollary}[Noisy juries]\label{cor:noisy}
+(a) If $\Pi(x)\equiv\Pi$ is invertible, the corrected utility $\ut(h;x,\yt)=\sum_{c}(\Pi^{-1})_{\yt c}\,u(h;x,c)$ satisfies (A3).
+(b) Under symmetric noise with rate $\eta<\frac{K-1}{K}$ and $u(h;x,y)=h(x)_y$ or $u=\one\{\argmax h(x)=y\}$, the raw judging utility $\ut=u$ gives both forms of Theorem~\ref{thm:selfval} with the factor $\kappa=1-\frac{K\eta}{K-1}$:
+\begin{equation}
+\begin{aligned}
+\E\big[\hat\psi_i\mid x,y,\mathcal{T}\big]&=\kappa\,\E\big[\hat\psi^\star_i\mid x,y,\mathcal{T}\big],\\
+\E\big[\hat\psi_i\mid z_i\big]&=\kappa\,\E\big[\psi_i\mid z_i\big].
+\end{aligned}
+\label{eq:atten}
+\end{equation}
+(c) Under instance-dependent noise and the predictor~\eqref{eq:mrknn}, a bracket of~\eqref{eq:closed} with juror $j$ of clean label $y$ and displaced example $d$ has conditional expectation $\Pi_{y\yt_i}(x_j)-\Pi_{y\yt_d}(x_j)$. It has the sign of the clean bracket $\one\{\yt_i=y\}-\one\{\yt_d=y\}$ whenever exactly one of $\yt_i,\yt_d$ equals $y$ and row $y$ of $\Pi(x_j)$ is diagonally dominant. When neither equals $y$, the clean bracket is zero and the bias is at most $\max_{c,c'\neq y}|\Pi_{yc}(x_j)-\Pi_{yc'}(x_j)|$.
+\end{corollary}
+
+\emph{Proof sketch.} Part (a) follows from $\Pi\Pi^{-1}=I$. For (b), symmetric noise gives $\E[\ut(h;X,\Yt)\mid X,Y]=\kappa\,u(h;X,Y)+\beta$ with $\beta=\frac{\eta}{K-1}$, and $\beta$ cancels in the difference of~\eqref{eq:xi}. Part (c) is a direct computation for one bracket.
+
+Part (b) makes a testable prediction: for CIFAR-100 superclasses ($K=20$) and $\eta=0.2$, the peer-judged externality should be $0.789$ times the externality judged by clean labels (Section~\ref{sec:exp-theory}). It also shows that corrupted jurors subtract signal. In expectation a clean juror scores the difference of two predictors with weight $1-\eta$, and a corrupted juror with weight $-\frac{\eta}{K-1}$, because it rewards predictions of a wrong label; hence $\kappa=1-\eta-\frac{\eta}{K-1}<1-\eta$. Part (c) shows that mode-preserving instance-dependent noise, the regime in which the noisy Bayes classifier equals the clean one~\cite{menon2018instance}, keeps the brackets that matter correctly signed. The ideal jury consists of the clean examples only.
+
+\begin{proposition}[Oracle jury]\label{prop:oracle}
+Under class-conditional noise with a common rate, $\Pi_{yy}=1-\eta$ for all $y$, the estimator with $\omega^\star_j=\one\{\yt_j=y_j\}$ and raw judging satisfies $\E[\hat\psi_i\mid z_i]=(1-\eta)\,\E[\psi_i\mid z_i]$.
+\end{proposition}
+
+\emph{Proof sketch.} A juror's label is correct with probability $1-\eta$, independently of $(X_j,Y_j)$, so the clean jurors form an i.i.d.\ sample from $P$ thinned at rate $1-\eta$, and corrupted jurors get zero weight.
+
+\subsection{The refined jury}
+\label{sec:th-refined}
+
+\JUDEX{} approximates the oracle jury by a self-consistent panel. In round $r+1$, the jurors are the examples whose round-$r$ externality is non-negative; the \emph{players} are never removed, so the refinement changes who judges, not what is judged. Because these weights depend on the labels, (A4) fails and Theorem~\ref{thm:selfval} does not apply directly. The next result measures how far the refined estimate can be from the oracle-jury estimate on the same coalitions.
+
+\begin{proposition}[Refined jury]\label{prop:refined}
+Let $\omega\in[0,1]^n$ be any juror weights, possibly computed from the data, let $\hat\psi^{\omega}_i$ and $\hat\psi^{\star}_i$ denote the estimates with $\omega$ and with the oracle weights $\omega^\star$ on the same coalitions, and use the predictor~\eqref{eq:mrknn}. Then, for every realization,
+\begin{equation}
+\big|\hat\psi^{\omega}_i-\hat\psi^{\star}_i\big|\le\varepsilon_i=\frac{1}{|M_i|}\sum_{m\in M_i}\frac1n\sum_{j\in J_m}\big|\omega_j-\omega^\star_j\big|\,a_{\mathrm{rk}^m_j(i)},
+\label{eq:refined}
+\end{equation}
+where $M_i$ is the set of coalitions that contain $i$, $\mathrm{rk}^m_j(i)$ is the rank of $i$ among the neighbours of $x_j$ in $T_m$, and $a_\ell=0$ for $\ell>\max\cK$. Consequently, under the assumptions of Proposition~\ref{prop:oracle}, $|\E[\hat\psi^{\omega}_i\mid z_i]-(1-\eta)\,\E[\psi_i\mid z_i]|\le\E[\varepsilon_i\mid z_i]$, and $\hat\psi^\omega_i$ has the sign of $\hat\psi^\star_i$ whenever $\varepsilon_i<|\hat\psi^\star_i|$.
+\end{proposition}
+
+\emph{Proof sketch.} By Lemma~\ref{lem:closed}, juror $j$ contributes to the estimate for $i$ a weighted sum of brackets in $\{-1,0,1\}$ with total weight $a_{\mathrm{rk}^m_j(i)}$. Changing its weight by $|\omega_j-\omega^\star_j|$ changes the estimate by at most this weight times $a_{\mathrm{rk}^m_j(i)}$.
+
+The bias of the refined estimate is thus controlled by the jury's mistakes \emph{inside each example's own audience}, not by its mistakes overall. A clean juror that is wrongly excluded matters only for the examples it would have judged. Section~\ref{sec:exp-theory} computes $\varepsilon_i$ on real data: after refinement, the bound certifies the sign of the oracle-jury estimate for most examples.
+
+\subsection{Cleaning as information elicitation}
+\label{sec:th-peer}
+
+The language of peer prediction gives a useful interpretation of the difference between fit and externality. Labels are not strategic reports, so this is an analogy, but it shows which property of the scores matters. Regard each example as an agent whose report is its label $\yt_i$. \emph{Peer prediction} decides which reports to trust without access to the truth~\cite{miller2005peer,dasgupta2013crowdsourced,shnayder2016informed}: a scoring rule $s(i;r)$ scores the report $r$ of agent $i$ given the reports of its peers. We call it \emph{truthful at $i$} if the clean label maximizes the expected score, $\E[s(i;y_i)]>\E[s(i;c)]$ for all $c\neq y_i$, where the expectation is over the noisy reports of the other agents.
+
+Equation~\eqref{eq:closed} is a correlated-agreement score~\cite{dasgupta2013crowdsourced,shnayder2016informed} with a \emph{counterfactual} baseline. Example $i$ earns credit for agreeing with juror $j$ only to the extent that the displaced example would not have agreed. Agreement that the crowd would have supplied anyway earns nothing, and a minority truth earns credit exactly where it is not redundant.
+
+\begin{theorem}[Counterfactual truthfulness]\label{thm:truthful}
+Let the noise be class-conditional with $\Pi$ diagonally dominant ($\Pi_{yy}>\Pi_{yc}$ for $c\neq y$), let $\omega\equiv1$, and fix the coalitions. Let $R(i)$, the reverse neighbourhood of $i$, be the set of jurors that have $i$ among their $\max\cK$ nearest neighbours in some coalition, and let $N(i)$ be the forward neighbourhood of $i$. Then, as functions of the report $r$ of agent $i$,
+\begin{align}
+\E[\hat\psi_i\mid r]&=C_i+\textstyle\sum_{j\in R(i)}\alpha_{ij}\,\Pi_{y_j r}, \label{eq:cpscore}\\
+\E[\phi_i\mid r]&=\textstyle\sum_{l\in N(i)}\beta_{il}\,\Pi_{y_l r}, \label{eq:oascore}
+\end{align}
+with constants $C_i$ and weights $\alpha_{ij},\beta_{il}\ge0$ that depend only on the features and the coalitions. Consequently, the externality is truthful at $i$ whenever $\sum_{j}\alpha_{ij}(\Pi_{y_jy_i}-\Pi_{y_jc})>0$ for all $c\neq y_i$. This holds in particular under \emph{reverse homophily}: $R(i)\neq\emptyset$ and $y_j=y_i$ for all $j\in R(i)$. The fit score is truthful at $i$ if and only if the analogous forward condition holds. If $R(i)=\emptyset$, the externality does not depend on the report.
+\end{theorem}
+
+\emph{Proof sketch.} By Lemma~\ref{lem:closed}, $\hat\psi_i$ is a weighted sum of brackets $\one\{r=\Yt_j\}-\one\{\Yt_d=\Yt_j\}$ in which the displaced example $d$ is never $i$. Only the first indicator depends on $r$, and its expectation is $\Pi_{y_jr}$. The fit score is a weighted sum of indicators $\one\{\Yt_l=r\}$ over the forward neighbours.
+
+In this reading, fit scores are output-agreement rules, which reward herding toward the locally dominant answer and penalize truthful minority reports~\cite{miller2005peer,shnayder2016informed}; in data cleaning, this means deleting the long tail. Whether the externality is truthful for a rare example depends on who relies on that example, which is a geometric question.
+
+\subsection{Density asymmetry and the noise--tail separation}
+\label{sec:th-sep}
+
+Nearest-neighbour relations are not symmetric. Fix a set of players $T$ (a coalition, or $S\setminus\{o\}$ for the leave-one-out view of $o$). For an example $o$, let $r^T_k(o)$ be the distance from $o$ to its $k$-th nearest player other than itself, and let $R^T_k(i)$ and $N^T_k(i)$ be the reverse and forward $k$-neighbourhoods of a player $i$ among the players of $T$.
+
+\begin{lemma}[Density asymmetry]\label{lem:asym}
+Let $G\subseteq S$, $|G|=m$, have diameter $d_G$ and gap $\delta_G=\min_{a\in G,o\notin G}d(a,o)>d_G$, and let $i\in G\cap T$.
+(i) If every juror outside $G$ is closer to its $k$-th nearest player than to the group, $r^T_k(o)<d(o,G)$ for all $o\notin G$, then $R^T_k(i)\subseteq G$.
+(ii) A member $j\in G$ lists the other members of $G\cap T$ before any outsider; if $|G\cap T\setminus\{j\}|\le k$, then $i\in N^T_k(j)$ and the $(k+1)$-th neighbour of $j$ is an outsider.
+(iii) In the leave-one-out view ($T=S$), if $m-1<k$, then $N_k(i)$ contains exactly $k-m+1$ outsiders.
+\end{lemma}
+
+\emph{Proof sketch.} The $k$ nearest players of an outsider $o$ lie within $r^T_k(o)<d(o,G)$ of it, so none of them is a member of $G$. Inside $G$, every member is closer to the other members than to any outsider, which gives (ii) and (iii).
+
+The condition in (i) is local: it concerns only the outsiders near $G$, and a sparse region elsewhere does not affect it. A small subpopulation in a low-density region is thus relied upon only by its own members, while its own neighbour list is filled with foreigners. This is the typical position of rare subpopulations and, in high-dimensional embeddings, of anti-hubs~\cite{radovanovic2010hubs}. Reverse homophily holds where forward homophily fails, which is exactly the regime of the long tail. In a random coalition the outsiders are thinned, so (i) needs the region around $G$ to be dense enough; Lemma~\ref{S-lem:coal} of the supplement bounds the probability that it fails.
+
+\textbf{Families of coalitions.} The next two results apply to any family $\mathcal{C}=\{(T_m,J_m)\}$ of coalitions with juries $J_m\subseteq S\setminus T_m$, drawn independently of the labels, and to the unnormalized statistic
+\begin{equation}
+\hat\psi_i(\mathcal{C})=\sum_{m:\,i\in T_m}\ \sum_{j\in J_m}\big[u(h_{T_m};z_j)-u(h_{T_m\setminus\{i\}};z_j)\big].
+\label{eq:loo}
+\end{equation}
+\JUDEX{}'s first round is this statistic, up to a positive factor, for $M$ $\mu$-coalitions with $J_m=S\setminus T_m$. The leave-one-out jury is the family $\{(S\setminus\{j\},\{j\}):j\in S\}$. By Lemma~\ref{lem:closed}, juror $j$ contributes in coalition $m$ a sum of brackets with total weight $\alpha^m_{ij}=a_{\mathrm{rk}^m_j(i)}$, and we write $A_i=\sum_m\sum_{j\in J_m}\alpha^m_{ij}$.
+
+\begin{proposition}[Sign reliability]\label{prop:sign}
+Under class-conditional noise, condition on the features, the clean labels, $\yt_i$ and the family $\mathcal{C}$. Then~\eqref{eq:loo} is a function of the independent labels $\{\Yt_l\}_{l\neq i}$ with bounded differences $c_{il}=\sum_m\sum_{j\in J_m}\frac{1}{|\cK|}\sum_{k\in\cK,\,k\ge\mathrm{rk}^m_j(i)}\frac{2\one\{l=j\}+\one\{l=\nu^{T_m}_{k+1}(x_j)\}}{k}$. With $V_i=\sum_lc_{il}^2$ and $E_i=\E[\hat\psi_i(\mathcal{C})]$,
+\begin{equation}
+\Prob\big(\operatorname{sign}\hat\psi_i(\mathcal{C})\neq\operatorname{sign}E_i\big)\le\exp\!\big(-2E_i^2/V_i\big).
+\label{eq:sign}
+\end{equation}
+\end{proposition}
+
+\emph{Proof sketch.} Changing the label of a juror changes each of its brackets by at most 2, and changing the label of a displaced example changes a bracket by at most 1. McDiarmid's inequality~\cite{mcdiarmid1989bounded} then bounds both tails.
+
+Errors of the sign rule are thus confined to examples whose evidence $E_i^2$ is small compared with $V_i$. An example with an empty audience has $\hat\psi_i\equiv0$ and is never removed: \JUDEX{} is ``innocent until proven guilty''. The bound also shows why harm cannot be \emph{certified} example by example when each example has only a few jurors (Section~\ref{sec:exp-theory}).
+
+\begin{theorem}[Noise--tail separation]\label{thm:separation}
+Let the noise be symmetric with rate $\eta<\frac{K-1}{K}$, let $\kappa=1-\frac{K\eta}{K-1}$, $\gamma=(1-\eta)\kappa$, $\lambda=(1-\eta)-\sum_c\Pi_{ac}\Pi_{bc}$ for $a\neq b$, and $\theta=\eta\kappa$ (all positive), and use~\eqref{eq:loo}. Consider
+(H) a \emph{corrupted head example} $i$ with clean label $a$ and observed label $c\neq a$, whose forward neighbours, jurors and displaced examples all have clean label $a$; and
+(G) a \emph{rare group} $G$ of $m$ examples with clean label $b$ whose outside neighbours have clean label $a\neq b$ and which satisfies Lemma~\ref{lem:asym}(i) at resolution $\max\cK$ in every coalition of the family.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item \emph{Fit cannot separate.} Let $m=1$ and condition on the forward-neighbour geometry. Every statistic of the forward label-agreement pattern $(\one\{\Yt_l=\yt_i\})_{l\in N(i)}$, in particular every fit score of Definition~\ref{def:fit} computed with~\eqref{eq:mrknn}, has the same distribution for the clean rare singleton and for the corrupted head example.
+\item \emph{Externality separates.} The rare singleton has $\hat\psi_i=0$ and is kept. The corrupted head example has $\E[\hat\psi_i]=-\gamma A_i<0$ and is removed with probability at least $1-\exp(-2\gamma^2A_i^2/V_i)$.
+\item \emph{Rare groups of any size.} Every clean member $i$ of $G$ has $\E[\hat\psi_i]=\lambda A^{\mathrm{out}}_i+\theta A^{\mathrm{in}}_i\ge0$, where $A^{\mathrm{out}}_i$ and $A^{\mathrm{in}}_i$ collect the weights of the brackets whose displaced example is an outsider or a member; it is kept with probability at least $1-\exp(-2E_i^2/V_i)$, and with probability one if its audience is empty. In contrast, $k$NN editing at a resolution $k\ge2m$ removes it with probability at least $1-\exp(-(k-2m+2)^2\kappa^2/(2k))$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof sketch.} (a) In both cases the neighbours' labels are i.i.d.\ with law $\Pi_{a\cdot}$ and the own label differs from $a$, so every agreement indicator is Bernoulli$(\frac{\eta}{K-1})$. (b) By Lemma~\ref{lem:asym}(i), the singleton has no audience. For the corrupted example, every bracket has expectation $\Pi_{ac}-\sum_e\Pi_{ae}^2=-\gamma$, and Proposition~\ref{prop:sign} bounds the deviation. (c) By Lemma~\ref{lem:asym}, the audience of a member lies inside $G$. A bracket whose displaced example is an outsider has expectation $\Pi_{bb}-\sum_e\Pi_{ae}\Pi_{be}=\lambda$; one whose displaced example is another member has expectation $\Pi_{bb}-\sum_e\Pi_{be}^2=\theta$. The bound for editing follows from Hoeffding's inequality on the label counts in $N_k(i)$.
+
+Part (a) is an impossibility result for every rule that looks only at the forward label-agreement pattern, whatever its threshold or calibration; rules that also use distances, densities or a global classifier fall outside it. Part (c) holds for groups of every size: brackets whose displaced example is a group member carry the weaker signal $\theta<\lambda$, because removing one member of a larger group changes little (the counterfactual baseline at work). The exponential bounds are conservative. Evaluated exactly under the model of the theorem (Table~\ref{S-tab:exact} of the supplement), with $K=20$, $\eta=0.2$ and $\cK=\{3,10,30\}$, a clean member of a rare group of 2 to 14 examples is kept with probability 0.98 to 1.00, a corrupted head example is removed with probability above 0.999, and $k$NN editing with $k=10$ removes a member of a group of at most four with probability 0.97 to 1.00.
+
+Part (b) also explains why keeping isolated examples is right: in Feldman's long-tail model~\cite{feldman2020longtail}, memorizing an isolated example changes the accuracy on its subpopulation from the extrapolation accuracy $a(x)$ to the label accuracy $1-\eta$, which is better whenever the label is more reliable than an extrapolation from foreign neighbours.
+
+\subsection{Iterated cleaning}
+\label{sec:th-iter}
+
+One may iterate cleaning: remove harmful examples, recompute, repeat. A potential-game argument describes where best responses lead.
+
+\begin{proposition}[Exit game]\label{prop:potential}
+Fix the jury $S$ with weights $\omega$ and let $\Phi(D)=\sum_{j\in S}\omega_j\,u(h_{D\setminus\{j\}};z_j)$ for $D\subseteq S$. For $i\in D$, $\Phi(D)-\Phi(D\setminus\{i\})$ equals the leave-one-out externality of $i$ with respect to $D$. Hence the game in which every example chooses to stay or exit, with common payoff $\Phi$, is an exact potential game~\cite{monderer1996potential}. Every sequence of strictly improving unilateral exits and re-entries terminates, and its end points are pure Nash equilibria: no kept example has negative externality, and no removed example would have positive externality on re-entry.
+\end{proposition}
+
+\emph{Proof sketch.} Expanding $\Phi(D)-\Phi(D\setminus\{i\})$ term by term gives the externality. Every game with a common payoff is an exact potential game, and improving moves strictly increase the potential on a finite set of profiles.
+
+\JUDEX{} does not follow this dynamics. It makes one simultaneous move from $D=S$, removing every example with a negative estimate at once, and such a move need not increase $\Phi$. Iterating instead, and maximizing $\Phi$ on the \emph{same} jury, overfits the jury, as in adaptive data analysis. Empirically, iterated cleaning keeps removing correct examples near class boundaries and in the tail (Table~\ref{S-tab:iter} of the supplement). This is why \JUDEX{} iterates the \emph{jury}, never the dataset.

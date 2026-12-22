@@ -1,0 +1,16 @@
+\begin{table}[h]
+\centering
+\caption{Density asymmetry on 20NG-LT over five seeds (10 to 14): mean forward/reverse purity of clean examples (clean labels) and the number of seeds in which the reverse neighbourhood is purer.}
+\label{tab:ngseeds}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Setting & Encoder & Head tier & Second-rarest tier & Rarest tier\\
+\midrule
+sym 20\% & MPNet & 0.87/0.82 (0/5) & 0.58/0.67 (5/5) & 0.54/0.57 (3/5)\\
+sym 20\% & MiniLM & 0.84/0.79 (0/5) & 0.55/0.63 (5/5) & 0.51/0.52 (3/5)\\
+asym 30\% & MPNet & 0.87/0.82 (0/5) & 0.58/0.67 (5/5) & 0.55/0.60 (3/5)\\
+asym 30\% & MiniLM & 0.84/0.79 (0/5) & 0.55/0.65 (5/5) & 0.50/0.53 (3/5)\\
+\bottomrule
+\end{tabular}
+\end{table}

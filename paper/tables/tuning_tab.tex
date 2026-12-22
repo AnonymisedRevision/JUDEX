@@ -1,0 +1,91 @@
+\begingroup\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}llcc@{}}
+\caption{Development runs: every configuration tried, with its mean validation accuracy (\%) over the twelve development runs and the three tuning learners (in-distribution accuracy on long-tailed data; balanced accuracy for the methods whose target is the balanced distribution). Selected configurations are marked with $\star$.}\label{tab:tuning}\\
+\toprule
+Family & Configuration & Rule & Validation accuracy\\
+\midrule
+\endfirsthead
+\toprule
+Family & Configuration & Rule & Validation accuracy\\
+\midrule
+\endhead
+aum & $\star$ \texttt{aum:epochs=30} & sign & 86.97\\
+aum & \texttt{aum:epochs=10} & sign & 86.88\\
+badhub & $\star$ \texttt{badhub:k=30} & sign & 84.69\\
+badhub & \texttt{badhub:k=10} & sign & 84.14\\
+badhub & \texttt{badhub:k=3} & sign & 82.94\\
+cl & $\star$ \texttt{cl} & sign & 85.47\\
+dataoob & $\star$ \texttt{dataoob:k=30} & sign & 87.97\\
+dataoob & \texttt{dataoob:k=10} & sign & 87.73\\
+dataoob & \texttt{dataoob:k=3} & sign & 86.46\\
+drop3 & $\star$ \texttt{drop:k=10} & sign & 84.56\\
+drop3 & \texttt{drop:k=3} & sign & 82.08\\
+dropstrict & $\star$ \texttt{drop:k=3,strict=1} & sign & 81.08\\
+dropstrict & \texttt{drop:k=10,strict=1} & sign & 79.47\\
+enn & $\star$ \texttt{enn:k=30} & sign & 88.34\\
+enn & \texttt{enn:kset=0} & sign & 87.97\\
+enn & \texttt{enn:k=10} & sign & 87.93\\
+enn & \texttt{enn:k=3} & sign & 86.69\\
+enn ref & $\star$ \texttt{enn:k=10,rounds=3} & sign & 88.41\\
+enn ref & \texttt{enn:kset=0,rounds=3} & sign & 88.41\\
+enn ref & \texttt{enn:k=3,rounds=3} & sign & 88.10\\
+enn ref & \texttt{enn:k=30,rounds=3} & sign & 88.01\\
+judex & $\star$ \texttt{judex} & $\eta$ & 88.46\\
+judex & $\star$ \texttt{judex} & sign & 88.48\\
+judex & \texttt{judex:lo=0.0,hi=1.0} & sign & 88.46\\
+judex & \texttt{judex:kset=1,lo=0.0,hi=1.0} & sign & 88.44\\
+judex & \texttt{judex:kset=5} & sign & 88.36\\
+judex & \texttt{judex:kset=1} & sign & 88.36\\
+judex & \texttt{judex:kset=5,lo=0.0,hi=1.0} & sign & 88.29\\
+judex r1 & $\star$ \texttt{judex:kset=5,rounds=1} & sign & 88.20\\
+judex r1 & \texttt{judex:rounds=1,lo=0.0,hi=1.0} & sign & 88.15\\
+judex r1 & \texttt{judex:rounds=1} & sign & 88.11\\
+judex r1 & \texttt{judex:kset=5,rounds=1,lo=0.0,hi=1.0} & sign & 88.07\\
+judex r1 & \texttt{judex:kset=1,rounds=1,lo=0.0,hi=1.0} & sign & 88.03\\
+judex r1 & \texttt{judex:kset=1,rounds=1} & sign & 87.95\\
+judexbal & $\star$ \texttt{judexbal:per=200} & sign & 81.19\\
+judexbal & \texttt{judexbal:per=50} & sign & 81.05\\
+judexbal & \texttt{judexbal:per=20} & sign & 81.02\\
+judexq & $\star$ \texttt{judexq:tw=1,reweight=0} & sign & 83.69\\
+judexq & \texttt{judexq:tw=1} & sign & 83.67\\
+judexq & \texttt{judexq:tw=0.2} & sign & 83.28\\
+loocv & $\star$ \texttt{loocv:k=10} & sign & 88.22\\
+loocv & \texttt{loocv:k=30} & sign & 88.06\\
+loocv & \texttt{loocv:k=3} & sign & 87.84\\
+none & $\star$ \texttt{none} & sign & 79.31\\
+oracle & $\star$ \texttt{oracle} & sign & 90.56\\
+privshap dep & $\star$ \texttt{privshap:k=10,pool=1} & $\eta$ & 83.05\\
+privshap dep & $\star$ \texttt{privshap:k=3,pool=1} & $\eta$ & 83.04\\
+privshap dep & \texttt{privshap:k=30,pool=1} & $\eta$ & 82.86\\
+privshap dep & $\star$ \texttt{privshap:k=3,pool=1} & sign & 83.11\\
+privshap dep & $\star$ \texttt{privshap:k=10,pool=1} & sign & 83.08\\
+privshap dep & \texttt{privshap:k=30,pool=1} & sign & 82.77\\
+privshap rv & $\star$ \texttt{privshap:k=10,pool=0} & $\eta$ & 88.97\\
+privshap rv & \texttt{privshap:k=30,pool=0} & $\eta$ & 88.97\\
+privshap rv & \texttt{privshap:k=3,pool=0} & $\eta$ & 88.95\\
+privshap rv & $\star$ \texttt{privshap:k=10,pool=0} & sign & 88.87\\
+privshap rv & \texttt{privshap:k=3,pool=0} & sign & 88.84\\
+privshap rv & \texttt{privshap:k=30,pool=0} & sign & 88.77\\
+rknn & $\star$ \texttt{rknn:kset=0} & sign & 87.35\\
+rknn & \texttt{rknn:k=30} & sign & 87.25\\
+rknn & \texttt{rknn:k=10} & sign & 87.17\\
+rknn & \texttt{rknn:k=3} & sign & 85.52\\
+rknn ref & $\star$ \texttt{rknn:k=10,rounds=3} & $\eta$ & 87.29\\
+rknn ref & $\star$ \texttt{rknn:k=30,rounds=3} & sign & 87.98\\
+rknn ref & \texttt{rknn:kset=0,rounds=3} & sign & 87.98\\
+rknn ref & $\star$ \texttt{rknn:k=10,rounds=3} & sign & 87.71\\
+rknn ref & \texttt{rknn:k=3,rounds=3} & sign & 85.57\\
+rolt & $\star$ \texttt{rolt} & sign & 82.77\\
+selfshap & $\star$ \texttt{selfshap:k=3} & sign & 87.61\\
+selfshap & \texttt{selfshap:k=10} & sign & 87.41\\
+selfshap & \texttt{selfshap:k=30} & sign & 86.90\\
+selfshap ref & $\star$ \texttt{selfshap:k=3,rounds=3} & sign & 88.19\\
+selfshap ref & \texttt{selfshap:k=10,rounds=3} & sign & 87.99\\
+selfshap ref & \texttt{selfshap:k=30,rounds=3} & sign & 87.41\\
+smallloss & $\star$ \texttt{smallloss:epochs=5} & sign & 86.99\\
+smallloss & \texttt{smallloss:epochs=10} & sign & 86.14\\
+smallloss & \texttt{smallloss:epochs=30} & sign & 81.03\\
+\bottomrule
+\end{longtable}
+\endgroup

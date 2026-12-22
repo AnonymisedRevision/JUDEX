@@ -1,0 +1,15 @@
+\subsection{Q4: Networks trained on raw images}
+\label{sec:exp-deep}
+
+\input{tables/deep_tab}
+
+The learners above use the same embeddings as \JUDEX{}. Table~\ref{tab:deep} removes this coupling. A ResNet-18 is trained from scratch on the raw images of the cleaned training set, and the DINOv2 encoder itself is fine-tuned end to end; the embeddings are only used to decide what to remove.
+
+The picture stays the same. \JUDEX{} raises the in-distribution accuracy over no cleaning in all \DPgains{} runs, by \DPRealjnone, \DPAsymjnone{} and \DPFtjnone{} points in the three columns. $k$NN editing gains slightly more (by \DPRealennj, \DPAsymennj{} and \DPFtennj{} points), but \JUDEX{} has the higher rare accuracy in all \DPwinsrare{} runs, by \DPRealrarejenn, \DPAsymrarejenn{} and \DPFtrarejenn{} points on average. Fine-tuning shows the dilemma most clearly. There, editing costs \DPFtrarennnone{} points of rare accuracy compared with no cleaning, and \JUDEX{} costs less than one. Self-KNN-Shapley, the other reverse-direction method, is close to \JUDEX{} in every column. AUM fails under asymmetric noise: it removes \DPaumremoved\% of the training set, and the network ends below no cleaning. With three seeds the table shows directions rather than significant differences, and under fine-tuning every cleaner stays well below the oracle.
+
+\subsection{Q5: Design choices and cost}
+\label{sec:exp-ablation}
+
+\textbf{Design choices.} The development runs (Table~\ref{S-tab:tuning}) compared, for \JUDEX{}, single and multiple resolutions, one and three jury rounds, and two coalition laws; the defaults of Section~\ref{sec:method} had the highest validation accuracy, and with one round the best resolution was $\cK=\{30\}$. On the fresh seeds, refinement matters most under structured noise. With asymmetric noise, three rounds instead of one raise the in-distribution accuracy from \LTAsymindjrone\% to \LTAsymindj\% and the rare accuracy from \LTAsymrarejrone\% to \LTAsymrarej\% (averages over learners). Under symmetric noise the two differ little (\LTSymindjrone\% and \LTSymindj\%). The theory checks of Section~\ref{sec:exp-theory} show the mechanism: refinement removes most of the bias of the raw jury under asymmetric noise.
+
+\textbf{Cost and scaling.} On the 50{,}000-example benchmarks, \JUDEX{} (96 exact neighbour searches, no model trained) takes \RTjudex{}\,s on a laptop GPU, of the same order as AUM and LOOCV-Banzhaf and slower than $k$NN editing (Table~\ref{S-tab:runtime}). On AlleNoise, with 401{,}848 titles, the global-graph version of Section~\ref{sec:method} values all examples in \SCgraph{}\,s from an exact graph and in \SCapprox{}\,s from an NN-descent graph whose lists have \SCrecall\% recall, against \SCexact{}\,s for per-coalition exact search. The three versions agree in sign for more than \SCagree\% of the examples (Table~\ref{S-tab:scale}).

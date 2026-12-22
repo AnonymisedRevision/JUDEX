@@ -1,0 +1,512 @@
+\section{Notation and elementary facts}
+\label{sec:s-notation}
+
+We keep the notation of the main paper. The training set is $S=\{z_1,\dots,z_n\}$ with $z_i=(x_i,\yt_i)$; the unobserved clean labels are $y_i$, and the noise channel is $\Pi(x)$ with $\Pi_{yc}(x)=\Prob(\Yt=c\mid X=x,Y=y)$. We write $x=(x_1,\dots,x_n)$ and $y=(y_1,\dots,y_n)$ for all features and all clean labels. We identify an index set $T\subseteq[n]$ with the dataset $\{z_l:l\in T\}$, so that $h_T$ is the predictor trained on it and
+\begin{equation}
+U(T)=\E_{(X,Y)\sim P}\big[u(h_T;X,Y)\big]
+\label{eq:s-U}
+\end{equation}
+is its clean population utility. When $h_T$ is random, $U(T)$ is the random variable obtained by evaluating~\eqref{eq:s-U} at the realized predictor. Ties in similarity are broken by a fixed index order, so every neighbour list is a deterministic function of the features. For the predictor~\eqref{M-eq:mrknn} we write $a_\ell=\frac{1}{|\cK|}\sum_{k\in\cK,k\ge\ell}\frac1k$ for $\ell\le\max\cK$ and $a_\ell=0$ for $\ell>\max\cK$. The proofs use four standard facts.
+
+\begin{enumerate}[label=(F\arabic*),leftmargin=*]
+\item \emph{Freezing.} Let $\mathcal{G}$ be a $\sigma$-field, $H$ a $\mathcal{G}$-measurable random element, $Z$ a random element independent of $\mathcal{G}$, and $g$ bounded and measurable. Then $\E[g(H,Z)\mid\mathcal{G}]=\Gamma(H)$, where $\Gamma(h)=\E[g(h,Z)]$.
+\item \emph{McDiarmid's inequality}~\cite{mcdiarmid1989bounded}. Let $V_1,\dots,V_m$ be independent and let $f$ satisfy $|f(v)-f(v')|\le c_l$ whenever $v$ and $v'$ differ only in coordinate $l$. Then for every $t>0$,
+\[
+\Prob\big(f(V)-\E f(V)\ge t\big)\le e^{-2t^2/\sum_lc_l^2},\qquad \Prob\big(f(V)-\E f(V)\le -t\big)\le e^{-2t^2/\sum_lc_l^2}.
+\]
+\item \emph{Hoeffding's inequality.} Let $W_1,\dots,W_k$ be independent with $W_l\in[a_l,b_l]$. Then for every $t>0$, $\Prob\big(\sum_lW_l-\E\sum_lW_l\le-t\big)\le e^{-2t^2/\sum_l(b_l-a_l)^2}$.
+\item \emph{Chernoff's lower tail.} Let $B\sim\mathrm{Binomial}(N,\rho)$ and $0\le s<N\rho$. Then $\Prob(B\le s)\le\exp\!\big(-(N\rho-s)^2/(2N\rho)\big)$.
+\end{enumerate}
+
+\section{Proofs}
+\label{sec:s-proofs}
+
+\subsection{Remark~\ref{M-rem:decomp}: two directions of one influence graph}
+
+\begin{restated}{Remark~\ref{M-rem:decomp}}
+(i) For the predictor~\eqref{M-eq:mrknn} with leave-one-out neighbour lists and $W_{ij}=a_{\mathrm{rk}_j(i)}$, the fit of $j$ is $\phi_j=\sum_iW_{ij}\one\{\yt_i=\yt_j\}$, the leave-one-out externality of $i$ is its out-agreement $\sum_jW_{ij}\one\{\yt_i=\yt_j\}$ minus a counterfactual baseline, and $\sum_j\phi_j=\sum_i\sum_jW_{ij}\one\{\yt_i=\yt_j\}$.
+(ii) For any learner and utility, with i.i.d.\ data, the average fit is a cross-validated accuracy: $\E\big[\frac1n\sum_iu(h_{S^{(i)}};z_i)\big]=\E\big[U_{\Pt}(h_S)\big]$, where $S^{(i)}$ replaces $z_i$ by an independent copy and $U_{\Pt}(h)=\E_{\Pt}[u(h;z)]$ is the expected utility under the law of the examples.
+(iii) With $\mu=\mathrm{Unif}[0,1]$ and $w\equiv1$ in Definition~\ref{M-def:ext}, $\sum_i\psi_i=U(S)-U(\emptyset)$.
+\end{restated}
+
+\begin{proof}
+(i) Fix $j$ and write $\nu_\ell=\nu^{S\setminus\{j\}}_\ell(x_j)$. By~\eqref{M-eq:mrknn} with $D=S\setminus\{j\}$,
+\begin{equation}
+\phi_j=u(h_{S\setminus\{j\}};z_j)=\sum_{\ell\ge1}a_\ell\,\one\{\yt_{\nu_\ell}=\yt_j\}=\sum_{i\neq j}W_{ij}\,\one\{\yt_i=\yt_j\},
+\label{eq:s-fitW}
+\end{equation}
+because $W_{ij}=a_\ell$ exactly when $i=\nu_\ell$. Summing~\eqref{eq:s-fitW} over $j$ and exchanging the two finite sums,
+\begin{equation}
+\sum_j\phi_j=\sum_j\sum_iW_{ij}\one\{\yt_i=\yt_j\}=\sum_i\Big(\sum_jW_{ij}\one\{\yt_i=\yt_j\}\Big),
+\label{eq:s-inout}
+\end{equation}
+and the bracket on the right is the out-agreement of $i$. For the externality, Lemma~\ref{M-lem:closed} with $T=S\setminus\{j\}$ and $\ell=\mathrm{rk}_j(i)$ gives the contribution of $i$ to juror $j$,
+\begin{equation}
+\frac{1}{|\cK|}\sum_{k\in\cK,\,k\ge\ell}\frac{\one\{\yt_i=\yt_j\}-\one\{\yt_{\nu_{k+1}}=\yt_j\}}{k}
+=W_{ij}\one\{\yt_i=\yt_j\}-\frac{1}{|\cK|}\sum_{k\in\cK,\,k\ge\ell}\frac{\one\{\yt_{\nu_{k+1}}=\yt_j\}}{k}.
+\label{eq:s-outb}
+\end{equation}
+Summing~\eqref{eq:s-outb} over $j$, the leave-one-out externality of $i$ is its out-agreement minus the baseline formed by the second terms, which only involve the displaced examples.
+
+(ii) Let $z_1',\dots,z_n'$ be independent copies of the training examples, independent of $S$. Because $z_i'$ is independent of $h_S$, fact (F1) gives
+\begin{equation}
+\E\big[U_{\Pt}(h_S)\big]=\E\big[u(h_S;z_i')\big]\qquad\text{for every } i.
+\label{eq:s-r1}
+\end{equation}
+The pair $(S,z_i')$ has the same joint law as the pair $(S^{(i)},z_i)$, since swapping the names of $z_i$ and $z_i'$ maps one onto the other. Hence the right-hand side of~\eqref{eq:s-r1} equals $\E[u(h_{S^{(i)}};z_i)]$, and averaging over $i$,
+\begin{equation}
+\E\big[U_{\Pt}(h_S)\big]=\frac1n\sum_{i=1}^n\E\big[u(h_{S^{(i)}};z_i)\big].
+\label{eq:s-r2}
+\end{equation}
+This is the claim, because each summand $u(h_{S^{(i)}};z_i)$ is a fit score of $z_i$, its utility under a predictor that did not see it.
+
+(iii) With $\mu=\mathrm{Unif}[0,1]$, a fixed subset $A\subseteq S\setminus\{z_i\}$ with $|A|=s$ is drawn as the coalition $T$ with probability
+\begin{equation}
+\Prob(T=A)=\int_0^1\rho^{s}(1-\rho)^{n-1-s}\,d\rho=\frac{s!\,(n-1-s)!}{n!},
+\label{eq:s-beta}
+\end{equation}
+by the Beta integral. With $w\equiv1$, Definition~\ref{M-def:ext} therefore reads
+\[
+\psi_i=\sum_{A\subseteq S\setminus\{z_i\}}\frac{|A|!\,(n-1-|A|)!}{n!}\Big(U(A\cup\{z_i\})-U(A)\Big),
+\]
+which is the Shapley value of $z_i$ in the game with characteristic function $v(A)=U(A)$. The weight in~\eqref{eq:s-beta} is the probability that, in a uniformly random ordering of $S$, the players preceding $z_i$ are exactly those of $A$. For a fixed ordering the marginal contributions telescope to $v(S)-v(\emptyset)$, and averaging over orderings gives $\sum_i\psi_i=U(S)-U(\emptyset)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{M-thm:selfval} (self-validation identity)}
+
+\begin{restated}{Theorem~\ref{M-thm:selfval}}
+Assume (A2) coalitions are drawn independently of the data, (A3) $\E[\ut(h;X,\Yt)\mid X,Y]=u(h;X,Y)$ for every predictor $h$, and (A4) $\omega\equiv1$. (a) If the observed labels are independent given $(x,y)$, then $\E[\hat\psi_i\mid x,y,\mathcal{T}]=\E[\hat\psi^\star_i\mid x,y,\mathcal{T}]$, where $\hat\psi^\star_i$ replaces every juror's label by its clean label. (b) If moreover (A1) the examples are i.i.d.\ from $\Pt$, then $\E[\xi_i(T)\mid z_i,\,i\in T]=\E\big[\frac{n-1-|T'|}{n}\big(U(T'\cup\{z_i\})-U(T')\big)\mid z_i\big]$, where $T'=T\setminus\{i\}$ is a $\mu'$-coalition of the other $n-1$ examples, $\mu'(d\rho)\propto\rho\,\mu(d\rho)$; hence $\E[\hat\psi_i\mid z_i]=\E[\psi_i\mid z_i]$ for the externality with coalition law $\mu'$ and size weight $w(s)=(n-1-s)/n$.
+\end{restated}
+
+\begin{proof}[Proof of (a)]
+Steps 1 to 3 treat one coalition, and Step 4 averages over the coalitions.
+
+\step{Step 1: what a juror is independent of.} Fix the coalitions $\mathcal{T}=(T_1,\dots,T_M)$, a coalition $T\in\mathcal{T}$ with $i\in T$, its jury $J=[n]\setminus T$, and $T'=T\setminus\{i\}$. Let $\mathcal{G}_T$ be the $\sigma$-field generated by $x$, $y$, $\mathcal{T}$, the observed labels $\{\Yt_l:l\in T\}$ and the internal randomness of the learner. The predictors $h_T$ and $h_{T'}$ are $\mathcal{G}_T$-measurable, because they are trained on the data inside $T$. For a juror $j\in J$ we have $j\notin T$, and the labels are independent given $(x,y)$, so
+\begin{equation}
+\Yt_j\ \text{is independent of}\ \mathcal{G}_T\ \text{given}\ (x,y),\quad\text{with law }\Pi_{y_j\cdot}(x_j).
+\label{eq:s-indep}
+\end{equation}
+
+\step{Step 2: one juror.} By~\eqref{eq:s-indep}, fact (F1) applied conditionally on $(x,y)$, and (A3),
+\begin{equation}
+\E\big[\ut(h_T;x_j,\Yt_j)\mid\mathcal{G}_T\big]=u(h_T;x_j,y_j),\qquad \E\big[\ut(h_{T'};x_j,\Yt_j)\mid\mathcal{G}_T\big]=u(h_{T'};x_j,y_j).
+\label{eq:s-onejur}
+\end{equation}
+In words: given everything the two predictors depend on, the juror's expected score is its score under its clean label.
+
+\step{Step 3: summing over the jury.} The jury $J$ is $\mathcal{G}_T$-measurable. Taking the conditional expectation of~\eqref{M-eq:xi} (with $\omega\equiv1$) term by term and using~\eqref{eq:s-onejur},
+\begin{equation}
+\E\big[\xi_i(T)\mid\mathcal{G}_T\big]=\frac1n\sum_{j\in J}\Big[u(h_T;x_j,y_j)-u(h_{T'};x_j,y_j)\Big]=:\xi^\star_i(T).
+\label{eq:s-xistar}
+\end{equation}
+The quantity $\xi^\star_i(T)$ is the per-coalition externality judged by the clean labels of the same jurors; it still depends on the observed labels of the players in $T$.
+
+\step{Step 4: averaging over the coalitions.} The set $M_i=\{m:\ i\in T_m\}$ is determined by $\mathcal{T}$. Since $\sigma(x,y,\mathcal{T})\subseteq\mathcal{G}_{T_m}$ for every $m$, the tower property applied to~\eqref{eq:s-xistar} gives
+\begin{equation}
+\E\big[\xi_i(T_m)\mid x,y,\mathcal{T}\big]=\E\big[\xi^\star_i(T_m)\mid x,y,\mathcal{T}\big]\qquad\text{for every } m\in M_i.
+\label{eq:s-towera}
+\end{equation}
+By Definition~\ref{M-def:pje}, $\hat\psi_i=|M_i|^{-1}\sum_{m\in M_i}\xi_i(T_m)$ and $\hat\psi^\star_i=|M_i|^{-1}\sum_{m\in M_i}\xi^\star_i(T_m)$. Averaging~\eqref{eq:s-towera} over $m\in M_i$ proves~\eqref{M-eq:selfval-a}.
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+Steps 1 to 3 compute the expected score of the jury for a fixed coalition, Steps 4 and 5 integrate over the coalition, and Steps 6 and 7 pass to $\hat\psi_i$ and identify the target.
+
+\step{Step 1: one juror.} Let $\mathcal{F}_T$ be the $\sigma$-field generated by the coalition draw, the data $\{z_l:l\in T\}$ and the internal randomness of the learner, so that $h_T$ and $h_{T'}$ are $\mathcal{F}_T$-measurable. On $\{i\in T\}$ and with $\omega\equiv1$,
+\begin{equation}
+\xi_i(T)=\frac1n\sum_{j\in J}\Big[\ut(h_T;z_j)-\ut(h_{T'};z_j)\Big].
+\label{eq:s-xi}
+\end{equation}
+Take $j\in J$. By (A2) the coalition is independent of the data, and by (A1) the example $z_j$ is independent of the examples in $T$. Hence $z_j$ is independent of $\mathcal{F}_T$ with law $\Pt$, and fact (F1) gives
+\begin{equation}
+\E\big[\ut(h_T;z_j)\mid\mathcal{F}_T\big]=\Gamma(h_T),\qquad \Gamma(h)=\E_{(X,\Yt)\sim\Pt}\big[\ut(h;X,\Yt)\big],
+\label{eq:s-gamma}
+\end{equation}
+and the same holds for $h_{T'}$. A juror sees the two predictors exactly as an independent test point would.
+
+\step{Step 2: removing the noise.} The law $\Pt$ is obtained by drawing $(X,Y)\sim P$ and then $\Yt$ from row $Y$ of $\Pi(X)$. For a fixed predictor $h$, the tower property and (A3) give
+\begin{equation}
+\Gamma(h)=\E_{(X,Y)\sim P}\Big[\E\big[\ut(h;X,\Yt)\mid X,Y\big]\Big]=\E_{(X,Y)\sim P}\big[u(h;X,Y)\big].
+\label{eq:s-clean}
+\end{equation}
+At $h=h_T$ and $h=h_{T'}$, the right-hand side of~\eqref{eq:s-clean} is $U(T)$ and $U(T')$.
+
+\step{Step 3: summing over the jury.} The jury is $\mathcal{F}_T$-measurable. By~\eqref{eq:s-xi},~\eqref{eq:s-gamma} and~\eqref{eq:s-clean},
+\begin{equation}
+\E\big[\xi_i(T)\mid\mathcal{F}_T\big]=\frac{|J|}{n}\big(U(T)-U(T')\big)=\frac{n-1-|T'|}{n}\Big(U\big(T'\cup\{z_i\}\big)-U(T')\Big),
+\label{eq:s-sum2}
+\end{equation}
+since $|J|=n-|T|$, $|T|=|T'|+1$ and $T=T'\cup\{i\}$.
+
+\step{Step 4: the law of $T'$ given $i\in T$.} The coalition is drawn in two stages: first $\rho\sim\mu$, then independent memberships $B_l\sim\mathrm{Bernoulli}(\rho)$. Given $\rho$, the event $\{i\in T\}=\{B_i=1\}$ has probability $\rho$, so by Bayes' rule the law of $\rho$ given $\{i\in T\}$ is
+\begin{equation}
+\mu'(d\rho)=\frac{\rho\,\mu(d\rho)}{\int_0^1\rho''\,\mu(d\rho'')}.
+\label{eq:s-mup}
+\end{equation}
+Given $\rho$, the memberships $B_l$ with $l\neq i$ are independent of $B_i$, so conditioning on $B_i=1$ leaves them i.i.d.\ Bernoulli$(\rho)$. Hence, given $\{i\in T\}$, the set $T'$ is a $\mu'$-coalition of $[n]\setminus\{i\}$, independent of the data, and the data $\{z_l\}_{l\neq i}$ are i.i.d.\ $\Pt$ and independent of $z_i$.
+
+\step{Step 5: integrating over the coalition.} On $\{i\in T\}$ the example $z_i$ belongs to the data in $T$, so $\sigma(z_i)$ is contained in $\mathcal{F}_T$ there, and the tower property applied to~\eqref{eq:s-sum2} gives
+\begin{equation}
+\E\big[\xi_i(T)\mid z_i,\ i\in T\big]=\E\Big[\frac{n-1-|T'|}{n}\Big(U\big(T'\cup\{z_i\}\big)-U(T')\Big)\,\Big|\,z_i,\ i\in T\Big].
+\label{eq:s-tower}
+\end{equation}
+By Step 4, the right-hand side is the expectation over a $\mu'$-coalition $T'$ of the other examples and over their data, with $z_i$ fixed. This is~\eqref{M-eq:selfval}.
+
+\step{Step 6: from one coalition to $\hat\psi_i$.} Let $M_i=\{m:\ i\in T_m\}$. The draws are independent of each other and of the data, so, conditionally on $M_i$, each $T_m$ with $m\in M_i$ is a $\mu$-coalition conditioned on $\{i\in T_m\}$, and the other draws carry no information about it. By~\eqref{eq:s-tower} every term of $\hat\psi_i=|M_i|^{-1}\sum_{m\in M_i}\xi_i(T_m)$ has the same conditional expectation given $z_i$ and $M_i$, and so does their average:
+\begin{equation}
+\E\big[\hat\psi_i\mid z_i,\ M_i\big]=\E\big[\xi_i(T)\mid z_i,\ i\in T\big]\qquad\text{on }\{M_i\neq\emptyset\}.
+\label{eq:s-avg}
+\end{equation}
+
+\step{Step 7: identification.} In Definition~\ref{M-def:ext}, take the coalition law $\mu'$ and the size weight $w(s)=(n-1-s)/n$. Then $\psi_i=\E_{T'}\big[w(|T'|)\big(U(T'\cup\{z_i\})-U(T')\big)\big]$ with the expectation over the coalition only. Integrating also over the other examples, given $z_i$, gives the right-hand side of~\eqref{eq:s-tower}. Together with~\eqref{eq:s-avg}, $\E[\hat\psi_i\mid z_i]=\E[\psi_i\mid z_i]$.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{M-cor:noisy} (noisy juries)}
+
+\begin{restated}{Corollary~\ref{M-cor:noisy}}
+(a) If $\Pi(x)\equiv\Pi$ is invertible, $\ut(h;x,\yt)=\sum_c(\Pi^{-1})_{\yt c}u(h;x,c)$ satisfies (A3). (b) Under symmetric noise with $\eta<\frac{K-1}{K}$ and $u=h(x)_y$ or $u=\one\{\argmax h(x)=y\}$, raw judging gives $\E[\hat\psi_i\mid x,y,\mathcal{T}]=\kappa\,\E[\hat\psi^\star_i\mid x,y,\mathcal{T}]$ and $\E[\hat\psi_i\mid z_i]=\kappa\,\E[\psi_i\mid z_i]$ with $\kappa=1-\frac{K\eta}{K-1}>0$. (c) Under instance-dependent noise and the predictor~\eqref{M-eq:mrknn}, a bracket with juror $j$ of clean label $y$ and displaced example $d$ has conditional expectation $\Pi_{y\yt_i}(x_j)-\Pi_{y\yt_d}(x_j)$, which has the clean sign when exactly one of $\yt_i,\yt_d$ equals $y$ and row $y$ is diagonally dominant, and is bounded by $\max_{c,c'\neq y}|\Pi_{yc}(x_j)-\Pi_{yc'}(x_j)|$ when neither does.
+\end{restated}
+
+\begin{proof}
+(a) Fix $h$, $x$ and $y$. Under class-conditional noise, $\Yt$ takes the value $\bar c$ with probability $\Pi_{y\bar c}$, so
+\begin{equation}
+\E\big[\ut(h;x,\Yt)\mid X=x,Y=y\big]=\sum_{\bar c}\Pi_{y\bar c}\sum_{c}(\Pi^{-1})_{\bar cc}\,u(h;x,c)=\sum_c\big(\Pi\Pi^{-1}\big)_{yc}\,u(h;x,c)=u(h;x,y),
+\label{eq:s-corr}
+\end{equation}
+where the middle step exchanges the two finite sums. This is (A3), and Theorem~\ref{M-thm:selfval} applies.
+
+(b) Under symmetric noise, $\Pi_{yy}=1-\eta$ and $\Pi_{yc}=\beta:=\frac{\eta}{K-1}$ for $c\neq y$, and
+\begin{equation}
+\kappa=1-\eta-\beta=1-\frac{K\eta}{K-1}.
+\label{eq:s-kappa}
+\end{equation}
+For the probabilistic accuracy, using $\sum_ch(x)_c=1$,
+\begin{equation}
+\E\big[h(x)_{\Yt}\mid Y=y\big]=(1-\eta)\,h(x)_y+\beta\sum_{c\neq y}h(x)_c=(1-\eta)\,h(x)_y+\beta\big(1-h(x)_y\big)=\kappa\,h(x)_y+\beta.
+\label{eq:s-soft}
+\end{equation}
+For the accuracy utility, with $a=\argmax h(x)$,
+\begin{equation}
+\E\big[\one\{a=\Yt\}\mid Y=y\big]=(1-\eta)\,\one\{a=y\}+\beta\,\one\{a\neq y\}=\kappa\,\one\{a=y\}+\beta.
+\label{eq:s-hard}
+\end{equation}
+In both cases the constant $\beta$ does not depend on the predictor, so for two fixed predictors $h,h'$,
+\begin{equation}
+\E\big[\ut(h;X,\Yt)-\ut(h';X,\Yt)\mid X,Y\big]=\kappa\,\big(u(h;X,Y)-u(h';X,Y)\big).
+\label{eq:s-diff}
+\end{equation}
+Both proofs of Theorem~\ref{M-thm:selfval} use (A3) only for the difference of the two scores of a juror, in~\eqref{eq:s-onejur} and in~\eqref{eq:s-sum2}. Using~\eqref{eq:s-diff} instead, these differences acquire the factor $\kappa$, and so do~\eqref{eq:s-xistar},~\eqref{eq:s-towera},~\eqref{eq:s-tower} and~\eqref{eq:s-avg}. This proves both identities of~\eqref{M-eq:atten}. By~\eqref{eq:s-kappa}, $\kappa>0$ exactly when $\eta<\frac{K-1}{K}$, so the sign is preserved. The decomposition~\eqref{eq:s-soft} also shows the role of each juror: a clean juror (probability $1-\eta$) scores $h(x)_y$, while a corrupted one scores $h(x)_c$ for some $c\neq y$, which contributes $\beta(1-h(x)_y)$ and therefore decreases when the predictor improves.
+
+(c) Fix the juror $j$ with $X_j=x_j$ and $Y_j=y$, and a bracket $\one\{\yt_i=\Yt_j\}-\one\{\yt_d=\Yt_j\}$ of~\eqref{M-eq:closed}. The labels $\yt_i$ and $\yt_d$ belong to players and are independent of $\Yt_j$, so
+\begin{equation}
+\E\big[\one\{\yt_i=\Yt_j\}-\one\{\yt_d=\Yt_j\}\mid X_j=x_j,Y_j=y\big]=\Pi_{y\yt_i}(x_j)-\Pi_{y\yt_d}(x_j).
+\label{eq:s-idn}
+\end{equation}
+If $\yt_i=y\neq\yt_d$, the clean bracket $\one\{\yt_i=y\}-\one\{\yt_d=y\}$ equals $1$, and~\eqref{eq:s-idn} equals $\Pi_{yy}(x_j)-\Pi_{y\yt_d}(x_j)$, which is positive when row $y$ is diagonally dominant. The case $\yt_d=y\neq\yt_i$ is symmetric, with both values negative. If $\yt_i=\yt_d$, both values are $0$. If neither equals $y$ and $\yt_i\neq\yt_d$, the clean bracket is $0$, and~\eqref{eq:s-idn} is at most $\max_{c,c'\neq y}|\Pi_{yc}(x_j)-\Pi_{yc'}(x_j)|$ in absolute value. The same argument with predicted labels in place of $\yt_i,\yt_d$ covers the accuracy utility.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{M-prop:oracle} (oracle jury)}
+
+\begin{restated}{Proposition~\ref{M-prop:oracle}}
+Under class-conditional noise with $\Pi_{yy}=1-\eta$ for all $y$, the estimator with $\omega^\star_j=\one\{\yt_j=y_j\}$ and raw judging satisfies $\E[\hat\psi_i\mid z_i]=(1-\eta)\,\E[\psi_i\mid z_i]$.
+\end{restated}
+
+\begin{proof}
+Fix a predictor $h$ and a juror $(X_j,Y_j,\Yt_j)$. On $\{\Yt_j=Y_j\}$ the raw utility equals the clean utility, and off this event $\omega^\star_j=0$. Hence, conditioning on $(X_j,Y_j)$,
+\begin{equation}
+\E\big[\omega^\star_j\,u(h;X_j,\Yt_j)\big]=\E\big[\one\{\Yt_j=Y_j\}\,u(h;X_j,Y_j)\big]=\E\Big[\Prob\big(\Yt_j=Y_j\mid X_j,Y_j\big)\,u(h;X_j,Y_j)\Big].
+\label{eq:s-or1}
+\end{equation}
+With a common diagonal, $\Prob(\Yt_j=Y_j\mid X_j,Y_j)=1-\eta$ does not depend on $(X_j,Y_j)$, so
+\begin{equation}
+\E\big[\omega^\star_j\,u(h;X_j,\Yt_j)\big]=(1-\eta)\,\E_{(X,Y)\sim P}\big[u(h;X,Y)\big].
+\label{eq:s-or2}
+\end{equation}
+Repeating Steps 1 to 3 of the proof of Theorem~\ref{M-thm:selfval}(b) with~\eqref{eq:s-or2} in place of~\eqref{eq:s-clean} gives $\E[\xi_i(T)\mid\mathcal{F}_T]=(1-\eta)\frac{|J|}{n}(U(T)-U(T'))$. Steps 4 to 7 are unchanged and carry the factor $1-\eta$ to $\E[\hat\psi_i\mid z_i]$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{M-prop:refined} (refined jury)}
+
+\begin{restated}{Proposition~\ref{M-prop:refined}}
+For any juror weights $\omega\in[0,1]^n$ (possibly data-dependent), the oracle weights $\omega^\star$ and the predictor~\eqref{M-eq:mrknn}, on the same coalitions, $|\hat\psi^\omega_i-\hat\psi^\star_i|\le\varepsilon_i=\frac{1}{|M_i|}\sum_{m\in M_i}\frac1n\sum_{j\in J_m}|\omega_j-\omega^\star_j|\,a_{\mathrm{rk}^m_j(i)}$ for every realization. Under the assumptions of Proposition~\ref{M-prop:oracle}, $|\E[\hat\psi^\omega_i\mid z_i]-(1-\eta)\E[\psi_i\mid z_i]|\le\E[\varepsilon_i\mid z_i]$, and $\operatorname{sign}\hat\psi^\omega_i=\operatorname{sign}\hat\psi^\star_i$ whenever $\varepsilon_i<|\hat\psi^\star_i|$.
+\end{restated}
+
+\begin{proof}
+\step{Step 1: the difference of the two estimates.} Write $\Delta^m_{ij}=u(h_{T_m};z_j)-u(h_{T_m\setminus\{i\}};z_j)$ for the raw contribution of juror $j$ in coalition $m$. Both estimates use the same coalitions and the same contributions and differ only in the weights, so by Definition~\ref{M-def:pje},
+\begin{equation}
+\hat\psi^\omega_i-\hat\psi^\star_i=\frac{1}{|M_i|}\sum_{m\in M_i}\frac1n\sum_{j\in J_m}\big(\omega_j-\omega^\star_j\big)\,\Delta^m_{ij}.
+\label{eq:s-ref1}
+\end{equation}
+
+\step{Step 2: one contribution is small.} Let $\ell=\mathrm{rk}^m_j(i)$. By Lemma~\ref{M-lem:closed}, $\Delta^m_{ij}$ is zero if $\ell>\max\cK$, and otherwise it is a sum over $k\in\cK$ with $k\ge\ell$ of brackets in $\{-1,0,1\}$ with weights $\frac{1}{|\cK|k}$. Hence
+\begin{equation}
+\big|\Delta^m_{ij}\big|\le\frac{1}{|\cK|}\sum_{k\in\cK,\,k\ge\ell}\frac1k=a_\ell .
+\label{eq:s-ref2}
+\end{equation}
+
+\step{Step 3: the bound.} Taking absolute values in~\eqref{eq:s-ref1}, using the triangle inequality and then~\eqref{eq:s-ref2},
+\begin{equation}
+\big|\hat\psi^\omega_i-\hat\psi^\star_i\big|\le\frac{1}{|M_i|}\sum_{m\in M_i}\frac1n\sum_{j\in J_m}\big|\omega_j-\omega^\star_j\big|\,a_{\mathrm{rk}^m_j(i)}=\varepsilon_i .
+\label{eq:s-ref3}
+\end{equation}
+No probabilistic assumption was used, so~\eqref{eq:s-ref3} holds for every realization.
+
+\step{Step 4: expectations.} By Jensen's inequality for the absolute value and by~\eqref{eq:s-ref3},
+\begin{equation}
+\big|\E[\hat\psi^\omega_i\mid z_i]-\E[\hat\psi^\star_i\mid z_i]\big|\le\E\big[|\hat\psi^\omega_i-\hat\psi^\star_i|\ \big|\ z_i\big]\le\E[\varepsilon_i\mid z_i].
+\label{eq:s-ref4}
+\end{equation}
+By Proposition~\ref{M-prop:oracle}, $\E[\hat\psi^\star_i\mid z_i]=(1-\eta)\E[\psi_i\mid z_i]$, and~\eqref{eq:s-ref4} becomes the stated bound.
+
+\step{Step 5: signs.} By~\eqref{eq:s-ref3}, $\hat\psi^\omega_i$ lies in the interval $[\hat\psi^\star_i-\varepsilon_i,\ \hat\psi^\star_i+\varepsilon_i]$. If $\varepsilon_i<|\hat\psi^\star_i|$, this interval does not contain zero, so every point of it has the sign of $\hat\psi^\star_i$.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{M-lem:closed} (closed-form marginal contributions)}
+
+\begin{restated}{Lemma~\ref{M-lem:closed}}
+For the predictor~\eqref{M-eq:mrknn} and $u(h;x,y)=h(x)_y$, if $i=\nu^T_\ell(x_j)$, then $u(h_T;z_j)-u(h_{T\setminus\{i\}};z_j)=\frac{1}{|\cK|}\sum_{k\in\cK,k\ge\ell}\frac1k\big(\one\{\yt_i=\yt_j\}-\one\{\yt_{\nu^T_{k+1}(x_j)}=\yt_j\}\big)$, and the difference is zero if $\ell>\max\cK$.
+\end{restated}
+
+\begin{proof}
+Fix the juror $j$ and write $\nu_t=\nu^T_t(x_j)$. (If $T$ has fewer than $k+1$ elements, a missing neighbour contributes $0$ to the indicators.) For a dataset $D$ and $k\in\cK$, let
+\begin{equation}
+s_k(D)=\frac1k\sum_{t=1}^{k}\one\{\yt_{\nu_t^D(x_j)}=\yt_j\}
+\label{eq:s-sk}
+\end{equation}
+be the soft $k$NN utility of the juror.
+
+\step{Step 1: an average of soft $k$NN utilities.} By~\eqref{M-eq:mrknn}, exchanging two finite sums,
+\begin{equation}
+u(h_D;z_j)=\sum_{\ell\ge1}\frac{1}{|\cK|}\sum_{k\in\cK,\,k\ge\ell}\frac1k\,\one\{\yt_{\nu_\ell^D(x_j)}=\yt_j\}
+=\frac{1}{|\cK|}\sum_{k\in\cK}\frac1k\sum_{\ell=1}^{k}\one\{\yt_{\nu_\ell^D(x_j)}=\yt_j\}
+=\frac{1}{|\cK|}\sum_{k\in\cK}s_k(D).
+\label{eq:s-avgk}
+\end{equation}
+
+\step{Step 2: removing $i$ shifts the later neighbours.} Since $i=\nu_\ell$,
+\begin{equation}
+\nu^{T\setminus\{i\}}_t(x_j)=\nu_t\ \ (t<\ell),\qquad \nu^{T\setminus\{i\}}_t(x_j)=\nu_{t+1}\ \ (t\ge\ell).
+\label{eq:s-shift}
+\end{equation}
+
+\step{Step 3: one resolution at a time.} Fix $k\in\cK$. If $k<\ell$, the first $k$ neighbours in $T$ and in $T\setminus\{i\}$ coincide by~\eqref{eq:s-shift}, so $s_k(T)=s_k(T\setminus\{i\})$. If $k\ge\ell$, the first $k$ neighbours in $T$ are $\nu_1,\dots,\nu_k$, which include $i$, while in $T\setminus\{i\}$ they are $\nu_1,\dots,\nu_{\ell-1},\nu_{\ell+1},\dots,\nu_{k+1}$. The two lists differ only in that $i$ is replaced by $\nu_{k+1}$, so
+\begin{equation}
+s_k(T)-s_k(T\setminus\{i\})=\frac1k\Big(\one\{\yt_i=\yt_j\}-\one\{\yt_{\nu_{k+1}}=\yt_j\}\Big).
+\label{eq:s-onek}
+\end{equation}
+
+\step{Step 4: averaging.} Inserting~\eqref{eq:s-onek}, and the zero differences for $k<\ell$, into~\eqref{eq:s-avgk} gives the formula. If $\ell>\max\cK$, every $k\in\cK$ satisfies $k<\ell$ and all differences vanish.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{M-thm:truthful} (counterfactual truthfulness)}
+
+\begin{restated}{Theorem~\ref{M-thm:truthful}}
+Let the noise be class-conditional with $\Pi$ diagonally dominant, let $\omega\equiv1$, and fix the coalitions. Then $\E[\hat\psi_i\mid r]=C_i+\sum_{j\in R(i)}\alpha_{ij}\Pi_{y_jr}$ and $\E[\phi_i\mid r]=\sum_{l\in N(i)}\beta_{il}\Pi_{y_lr}$ with $\alpha_{ij},\beta_{il}\ge0$ depending only on the features and the coalitions. The externality is truthful at $i$ whenever $\sum_j\alpha_{ij}(\Pi_{y_jy_i}-\Pi_{y_jc})>0$ for all $c\neq y_i$, in particular under reverse homophily. The fit score is truthful at $i$ if and only if $\sum_l\beta_{il}(\Pi_{y_ly_i}-\Pi_{y_lc})>0$ for all $c\neq y_i$; and if $R(i)=\emptyset$ the externality does not depend on $r$.
+\end{restated}
+
+\begin{proof}
+Fix the coalitions $T_1,\dots,T_M$ and let $M_i=\{m:\ i\in T_m\}$, $J_m=[n]\setminus T_m$, and $\mathrm{rk}^m_j(i)$ the rank of $i$ in the neighbour list of $x_j$ within $T_m$. Neighbour lists depend only on the features, so all ranks are fixed. We treat the label of $i$ as a report $r$; the other labels $\Yt_l$, $l\neq i$, are random.
+
+\step{Step 1: $\hat\psi_i$ as a sum of brackets.} By Definition~\ref{M-def:pje} with $\omega\equiv1$ and Lemma~\ref{M-lem:closed},
+\begin{equation}
+\hat\psi_i=\frac{1}{|M_i|}\sum_{m\in M_i}\frac1n\sum_{\substack{j\in J_m\\ \mathrm{rk}^m_j(i)\le\max\cK}}\ \frac{1}{|\cK|}\sum_{\substack{k\in\cK\\ k\ge\mathrm{rk}^m_j(i)}}\frac1k\Big[\one\{r=\Yt_j\}-\one\{\Yt_{d}=\Yt_j\}\Big],
+\label{eq:s-brackets}
+\end{equation}
+where $d=d(j,m,k)=\nu^{T_m}_{k+1}(x_j)$ is the displaced example.
+
+\step{Step 2: the report appears in one indicator only.} The example $i$ has rank at most $k$ in the list of $x_j$, so $d\neq i$; and $d\neq j$, because $d\in T_m$ and $j\notin T_m$. Hence the second indicator in~\eqref{eq:s-brackets} does not involve $r$, and the first involves $r$ and $\Yt_j$ only.
+
+\step{Step 3: expectations.} Under class-conditional noise the labels $\Yt_l$, $l\neq i$, are independent given the clean labels, and $\Prob(\Yt_j=c)=\Pi_{y_jc}$. Hence $\E[\one\{r=\Yt_j\}]=\Pi_{y_jr}$, and collecting the coefficient of each juror,
+\begin{equation}
+\E\big[\hat\psi_i\mid r\big]=C_i+\sum_{j}\alpha_{ij}\,\Pi_{y_jr},\qquad
+\alpha_{ij}=\frac{1}{n\,|M_i|\,|\cK|}\sum_{\substack{m\in M_i\\ j\in J_m}}\ \sum_{\substack{k\in\cK\\ k\ge\mathrm{rk}^m_j(i)}}\frac1k\ \ge0,
+\label{eq:s-cp}
+\end{equation}
+where $C_i$ collects the expectations of the second indicators. The inner sum is empty, and $\alpha_{ij}=0$, unless $j\in R(i)$; for $j\in R(i)$, $\alpha_{ij}>0$. This is~\eqref{M-eq:cpscore}.
+
+\step{Step 4: the fit score.} For fixed coalitions not containing $i$, the fit score computed with~\eqref{M-eq:mrknn} is an average of $\sum_\ell a_\ell\,\one\{\Yt_{\nu_\ell(x_i)}=r\}$ over these coalitions. Collecting the weight of each forward neighbour $l$ gives $\phi_i=\sum_{l\in N(i)}\beta_{il}\,\one\{\Yt_l=r\}$ with $\beta_{il}\ge0$, so $\E[\phi_i\mid r]=\sum_{l\in N(i)}\beta_{il}\,\Pi_{y_lr}$. This is~\eqref{M-eq:oascore}.
+
+\step{Step 5: truthfulness.} Subtracting~\eqref{eq:s-cp} at $r=c$ from~\eqref{eq:s-cp} at $r=y_i$,
+\begin{equation}
+\E\big[\hat\psi_i\mid y_i\big]-\E\big[\hat\psi_i\mid c\big]=\sum_j\alpha_{ij}\big(\Pi_{y_jy_i}-\Pi_{y_jc}\big).
+\label{eq:s-truth}
+\end{equation}
+The externality is truthful at $i$ exactly when~\eqref{eq:s-truth} is positive for every $c\neq y_i$. Under reverse homophily the right-hand side becomes $\big(\sum_j\alpha_{ij}\big)\big(\Pi_{y_iy_i}-\Pi_{y_ic}\big)$; the first factor is positive because $R(i)\neq\emptyset$ and the second by diagonal dominance. The same computation for the fit score gives $\sum_l\beta_{il}(\Pi_{y_ly_i}-\Pi_{y_lc})$. Finally, if $R(i)=\emptyset$, all $\alpha_{ij}$ vanish and~\eqref{eq:s-cp} does not depend on $r$.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{M-lem:asym} (density asymmetry) and the coalition version}
+
+\begin{restated}{Lemma~\ref{M-lem:asym}}
+Let $G\subseteq S$, $|G|=m$, with diameter $d_G$ and gap $\delta_G>d_G$, and let $i\in G\cap T$. (i) If $r^T_k(o)<d(o,G)$ for every juror $o\notin G$, then $R^T_k(i)\subseteq G$. (ii) A member $j\in G$ lists the members of $G\cap T\setminus\{j\}$ before any outsider; if there are at most $k$ of them, $i\in N^T_k(j)$ and the $(k+1)$-th neighbour of $j$ is an outsider. (iii) In the leave-one-out view, if $m-1<k$, $N_k(i)$ contains exactly $k-m+1$ outsiders.
+\end{restated}
+
+\begin{proof}
+Recall that $N^T_k(o)$ is the set of the $k$ nearest players of $o$ (excluding $o$ itself) and that $r^T_k(o)$ is the distance to the farthest of them, so
+\begin{equation}
+l\in N^T_k(o)\ \Longrightarrow\ d(o,l)\le r^T_k(o).
+\label{eq:s-nk}
+\end{equation}
+(i) Suppose that a juror $o\notin G$ had $i\in N^T_k(o)$. By~\eqref{eq:s-nk} and the hypothesis, $d(o,i)\le r^T_k(o)<d(o,G)$. But $d(o,G)=\min_{a\in G}d(o,a)\le d(o,i)$, since $i\in G$. The two inequalities contradict each other, so no juror outside $G$ lists $i$, and every reverse neighbour of $i$ lies in $G$.
+
+(ii) Let $j\in G$. Every member $a\in G\setminus\{j\}$ satisfies $d(j,a)\le d_G$, and every outsider $o\notin G$ satisfies $d(j,o)\ge\delta_G>d_G$. Therefore
+\begin{equation}
+d(j,a)<d(j,o)\qquad\text{for all } a\in G\setminus\{j\},\ o\notin G,
+\label{eq:s-closer}
+\end{equation}
+so in the list of $j$ over the players of $T$, all members of $G\cap T\setminus\{j\}$ come before every outsider. If there are at most $k$ of them, they all belong to $N^T_k(j)$, $i$ included, and the position $k+1$ lies beyond them, so it is held by an outsider.
+
+(iii) In the leave-one-out view the players of $i$ are $S\setminus\{i\}$. By~\eqref{eq:s-closer} with $j=i$, the first $m-1$ positions of its list are the other members of $G$. If $m-1<k$, the remaining $k-m+1$ positions of $N_k(i)$ are held by outsiders.
+\end{proof}
+
+The hypothesis of (i) is local: it involves, for each juror $o$, only the examples that are closer to $o$ than the group is. In a random coalition, the players around $o$ are thinned, and the next lemma bounds the probability that the hypothesis fails.
+
+\begin{lemma}[Isolation in a random coalition]\label{lem:coal}
+Let $o\notin G$ be a juror and let $N_o=|\{l\in S\setminus\{o\}:\ d(o,l)<d(o,G)\}|$ be the number of examples closer to $o$ than the group. In a coalition that contains every example other than $o$ independently with probability $\rho$, the hypothesis $r^T_k(o)<d(o,G)$ fails with probability at most $\exp(-(N_o\rho-k+1)^2/(2N_o\rho))$ when $N_o\rho>k-1$. Consequently, the hypothesis of Lemma~\ref{M-lem:asym}(i) fails in such a coalition with probability at most $\sum_{o\notin G}\min\{1,\exp(-(N_o\rho-k+1)^2/(2N_o\rho))\}$.
+\end{lemma}
+
+\begin{proof}
+\step{Step 1: the event as a count.} The hypothesis $r^T_k(o)<d(o,G)$ says that at least $k$ players lie strictly closer to $o$ than the group does. The examples closer to $o$ than the group are the $N_o$ examples counted in the statement, and each of them is a player independently with probability $\rho$. So the number of such players is $B_o\sim\mathrm{Binomial}(N_o,\rho)$, and
+\begin{equation}
+\Prob\big(r^T_k(o)\ge d(o,G)\big)=\Prob\big(B_o\le k-1\big).
+\label{eq:s-coal1}
+\end{equation}
+
+\step{Step 2: the tail.} When $N_o\rho>k-1$, fact (F4) with $s=k-1$ bounds~\eqref{eq:s-coal1} by $\exp(-(N_o\rho-k+1)^2/(2N_o\rho))$.
+
+\step{Step 3: all jurors.} The hypothesis of Lemma~\ref{M-lem:asym}(i) fails only if it fails for some juror $o\notin G$. The union bound over these jurors, with the trivial bound $1$ when $N_o\rho\le k-1$, gives the second claim.
+\end{proof}
+
+Jurors far from $G$ have a large $N_o$ and contribute negligibly to the sum, so the bound is governed by the outsiders that are nearest to the group: the rare group stays isolated in a coalition when the region around it is dense compared with $k/\rho$.
+
+\subsection{Proof of Proposition~\ref{M-prop:sign} (sign reliability)}
+
+\begin{restated}{Proposition~\ref{M-prop:sign}}
+Under class-conditional noise, conditionally on the features, the clean labels, $\yt_i$ and the family $\mathcal{C}=\{(T_m,J_m)\}$, the statistic~\eqref{M-eq:loo} is a function of the independent labels $\{\Yt_l\}_{l\neq i}$ with bounded differences $c_{il}$, and $\Prob(\operatorname{sign}\hat\psi_i\neq\operatorname{sign}E_i)\le\exp(-2E_i^2/V_i)$ with $V_i=\sum_lc_{il}^2$ and $E_i=\E[\hat\psi_i(\mathcal{C})]$.
+\end{restated}
+
+\begin{proof}
+\step{Step 1: the statistic as a sum of brackets.} By Lemma~\ref{M-lem:closed} applied to every coalition of the family,
+\begin{equation}
+\hat\psi_i(\mathcal{C})=\sum_{m:\,i\in T_m}\ \sum_{j\in J_m}\ \frac{1}{|\cK|}\sum_{\substack{k\in\cK\\ k\ge\mathrm{rk}^m_j(i)}}\frac1k\Big[\one\{\yt_i=\Yt_j\}-\one\{\Yt_{\nu^{T_m}_{k+1}(x_j)}=\Yt_j\}\Big],
+\label{eq:s-loo}
+\end{equation}
+with the convention that the inner sum is empty when $\mathrm{rk}^m_j(i)>\max\cK$. As in Step 2 of the previous proof, the displaced example is neither $i$ nor $j$.
+
+\step{Step 2: independence.} Condition on the features, the clean labels, $\yt_i$ and $\mathcal{C}$. The neighbour lists are then fixed, so~\eqref{eq:s-loo} is a deterministic function $f$ of the labels $\{\Yt_l\}_{l\neq i}$, which are independent given the clean labels under class-conditional noise. The family is independent of the labels, so conditioning on it does not change their law.
+
+\step{Step 3: bounded differences.} Change one label $\Yt_l$ and keep the others fixed. In a bracket where $l$ is the juror, both indicators involve $\Yt_l$, and since a bracket takes values in $\{-1,0,1\}$, it changes by at most $2$. In a bracket where $l$ is the displaced example, only the second indicator involves $\Yt_l$, and the bracket changes by at most $1$. Every bracket carries the weight $1/(|\cK|k)$. Summing these bounds over all brackets,
+\begin{equation}
+|f(v)-f(v')|\le c_{il}=\sum_m\sum_{j\in J_m}\frac{1}{|\cK|}\sum_{\substack{k\in\cK\\ k\ge\mathrm{rk}^m_j(i)}}\frac{2\,\one\{l=j\}+\one\{l=\nu^{T_m}_{k+1}(x_j)\}}{k}
+\label{eq:s-cil}
+\end{equation}
+whenever $v$ and $v'$ differ only in the label of $l$.
+
+\step{Step 4: concentration.} By McDiarmid's inequality (F2) with $V_i=\sum_lc_{il}^2$, for every $t>0$,
+\begin{equation}
+\Prob\big(\hat\psi_i-E_i\ge t\big)\le e^{-2t^2/V_i},\qquad \Prob\big(\hat\psi_i-E_i\le -t\big)\le e^{-2t^2/V_i}.
+\label{eq:s-mcd}
+\end{equation}
+
+\step{Step 5: sign errors.} If $E_i>0$, a sign error means $\hat\psi_i\le0$, that is, $\hat\psi_i-E_i\le-E_i$, and the second bound in~\eqref{eq:s-mcd} with $t=E_i$ gives at most $e^{-2E_i^2/V_i}$. If $E_i<0$, a sign error means $\hat\psi_i\ge0$, and the first bound with $t=|E_i|$ gives the same. If $E_i=0$ the bound equals one.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{M-thm:separation} (noise--tail separation)}
+
+\begin{restated}{Theorem~\ref{M-thm:separation}}
+Let the noise be symmetric with rate $\eta<\frac{K-1}{K}$, use the statistic~\eqref{M-eq:loo} for a family $\mathcal{C}$, and let $\kappa=1-\frac{K\eta}{K-1}$, $\gamma=(1-\eta)\kappa$, $\lambda=(1-\eta)-\sum_c\Pi_{ac}\Pi_{bc}$ ($a\neq b$) and $\theta=\eta\kappa$. (a) For $m=1$, every statistic of the forward agreement pattern has the same law for the clean rare singleton and the corrupted head example. (b) The singleton has $\hat\psi_i=0$; the corrupted example has $\E[\hat\psi_i]=-\gamma A_i$ and is removed with probability at least $1-e^{-2\gamma^2A_i^2/V_i}$. (c) Every clean member of $G$ has $\E[\hat\psi_i]=\lambda A^{\mathrm{out}}_i+\theta A^{\mathrm{in}}_i\ge0$ and is kept with probability at least $1-e^{-2E_i^2/V_i}$, or with probability one if its audience is empty; $k$NN editing at resolution $k\ge2m$ removes it with probability at least $1-e^{-(k-2m+2)^2\kappa^2/(2k)}$.
+\end{restated}
+
+\noindent We read the hypotheses as follows. In (H), the example $i$ has clean label $a$, observed label $c\neq a$ and a non-empty audience, and every example that appears in its forward neighbour list, among its jurors or as a displaced example in~\eqref{eq:s-loo} has clean label $a$. In (G), the members of $G$ have clean label $b$, every outsider that appears in a neighbour list used below has clean label $a\neq b$, and the hypothesis of Lemma~\ref{M-lem:asym}(i) holds at resolution $\max\cK$ in every coalition of $\mathcal{C}$.
+
+\begin{proof}
+Throughout, $\Pi_{aa}=1-\eta$ and $\Pi_{ac}=\beta:=\frac{\eta}{K-1}$ for $c\neq a$, so that $\kappa=1-\eta-\beta>0$ by~\eqref{eq:s-kappa}. Since $r^T_k(o)\le r^T_{\max\cK}(o)$ for $k\le\max\cK$, the isolation hypothesis assumed at resolution $\max\cK$ holds at every resolution $k\in\cK$.
+
+\step{Part (a).} Let $m=1$, so $G=\{i\}$ and every forward neighbour of the rare singleton is an outsider with clean label $a$, while its own label is $\yt_i=b\neq a$. For the corrupted head example, every forward neighbour has clean label $a$ and its own label is $c\neq a$. In both cases, given the geometry, the neighbours' labels $\Yt_l$ are independent with law $\Pi_{a\cdot}$, and the own label $\ell_0\in\{b,c\}$ differs from $a$. The agreement indicators $A_l=\one\{\Yt_l=\ell_0\}$ are therefore independent with
+\begin{equation}
+\Prob(A_l=1)=\Pi_{a\ell_0}=\beta\qquad\text{in both cases}.
+\label{eq:s-agree}
+\end{equation}
+So the pattern $(A_l)_{l\in N(i)}$ has the same law in both cases, and so does every function of it, such as the fit score of Definition~\ref{M-def:fit} computed with~\eqref{M-eq:mrknn}.
+
+\step{Part (b), rare singleton.} By Lemma~\ref{M-lem:asym}(i) in every coalition, no juror lists $i$. All brackets of~\eqref{eq:s-loo} are absent, so $\hat\psi_i=0$, and the sign rule, which removes only negative estimates, keeps it.
+
+\step{Part (b), corrupted head example.} Take a bracket of~\eqref{eq:s-loo} with juror $j$ and displaced example $d$. Both have clean label $a$ and $d\neq j$, so $\Yt_j$ and $\Yt_d$ are independent with law $\Pi_{a\cdot}$, while the own label is $c\neq a$. The expected bracket is
+\begin{equation}
+\E\Big[\one\{c=\Yt_j\}-\one\{\Yt_d=\Yt_j\}\Big]=\Pi_{ac}-\sum_e\Pi_{ae}^2=\beta-(1-\eta)^2-(K-1)\beta^2.
+\label{eq:s-head1}
+\end{equation}
+Since $(K-1)\beta=\eta$, we have $\beta-(K-1)\beta^2=\beta(1-\eta)$, and~\eqref{eq:s-head1} becomes
+\begin{equation}
+(1-\eta)\beta-(1-\eta)^2=-(1-\eta)(1-\eta-\beta)=-(1-\eta)\kappa=-\gamma.
+\label{eq:s-head2}
+\end{equation}
+Every bracket has this expectation, and the brackets carry the total weight $A_i$, so
+\begin{equation}
+\E[\hat\psi_i]=-\gamma A_i<0 .
+\label{eq:s-head3}
+\end{equation}
+The example is kept only if $\hat\psi_i\ge0$, that is, $\hat\psi_i-E_i\ge\gamma A_i$, which by~\eqref{eq:s-mcd} has probability at most $e^{-2\gamma^2A_i^2/V_i}$.
+
+\step{Part (c), the brackets of a member.} Let $i\in G$ be clean, so $\yt_i=b$. By Lemma~\ref{M-lem:asym}(i), in every coalition only members $j\in G$ can list $i$. Take such a bracket, with displaced example $d=\nu^{T_m}_{k+1}(x_j)$. By Lemma~\ref{M-lem:asym}(ii), $d$ is either an outsider or another member of $G$, and $d\neq i$, $d\neq j$. If $d$ is an outsider, $\Yt_j\sim\Pi_{b\cdot}$ and $\Yt_d\sim\Pi_{a\cdot}$ are independent and
+\begin{equation}
+\E\Big[\one\{b=\Yt_j\}-\one\{\Yt_d=\Yt_j\}\Big]=\Pi_{bb}-\sum_e\Pi_{ae}\Pi_{be}=\lambda .
+\label{eq:s-lam}
+\end{equation}
+If $d$ is a member, both labels have law $\Pi_{b\cdot}$ and
+\begin{equation}
+\E\Big[\one\{b=\Yt_j\}-\one\{\Yt_d=\Yt_j\}\Big]=\Pi_{bb}-\sum_e\Pi_{be}^2=(1-\eta)-(1-\eta)^2-(K-1)\beta^2=\eta(1-\eta-\beta)=\theta,
+\label{eq:s-theta}
+\end{equation}
+where we used $(K-1)\beta^2=\eta\beta$.
+
+\step{Part (c), signs of $\lambda$ and $\theta$.} By~\eqref{eq:s-theta}, $\theta=\eta\kappa\ge0$, with equality only if $\eta=0$. For $\lambda$, note that $\sum_e\Pi_{ae}\Pi_{be}\le\max_e\Pi_{be}\sum_e\Pi_{ae}=1-\eta$, where the maximum is attained only at $e=b$ because $1-\eta>\beta$. Equality would require row $a$ to put all its mass on $b$, which is impossible since $\Pi_{ab}=\beta<1$. Hence $\lambda>0$, and by the symmetry of $\Pi$ it does not depend on the pair $(a,b)$.
+
+\step{Part (c), externality.} Let $A^{\mathrm{out}}_i$ and $A^{\mathrm{in}}_i$ be the total weights of the brackets of $i$ whose displaced example is an outsider or a member. Summing~\eqref{eq:s-lam} and~\eqref{eq:s-theta} with these weights,
+\begin{equation}
+E_i=\E[\hat\psi_i]=\lambda A^{\mathrm{out}}_i+\theta A^{\mathrm{in}}_i\ge0 .
+\label{eq:s-member}
+\end{equation}
+If the audience of $i$ is empty, there are no brackets and $\hat\psi_i=0$, so $i$ is kept. Otherwise $E_i>0$ (for $\eta>0$), and the member is removed only if $\hat\psi_i-E_i<-E_i$, which by~\eqref{eq:s-mcd} has probability at most $e^{-2E_i^2/V_i}$.
+
+\step{Part (c), $k$NN editing.} Let $k\ge2m$. By Lemma~\ref{M-lem:asym}(iii), $N_k(i)$ consists of the $m-1$ other members, with clean label $b$, and $k-m+1$ outsiders, with clean label $a$. Editing removes $i$ when $b$ is not the plurality label of $N_k(i)$. Define
+\begin{equation}
+D=\sum_{l\in N_k(i)}\Big(\one\{\Yt_l=a\}-\one\{\Yt_l=b\}\Big).
+\label{eq:s-D}
+\end{equation}
+If $D>0$, label $a$ occurs more often than $b$, so $i$ is removed. For an outsider, $\E[\one\{\Yt_l=a\}-\one\{\Yt_l=b\}]=\Pi_{aa}-\Pi_{ab}=\kappa$; for a member, it is $\Pi_{ba}-\Pi_{bb}=-\kappa$. Hence
+\begin{equation}
+\E[D]=(k-m+1)\kappa-(m-1)\kappa=(k-2m+2)\,\kappa>0.
+\label{eq:s-ED}
+\end{equation}
+The terms of $D$ are independent with values in $[-1,1]$, and Hoeffding's inequality (F3) with $t=\E[D]$ gives
+\begin{equation}
+\Prob(D\le0)\le\exp\!\Big(-\frac{2\,\E[D]^2}{4k}\Big)=\exp\!\Big(-\frac{(k-2m+2)^2\kappa^2}{2k}\Big),
+\label{eq:s-hoeff}
+\end{equation}
+so editing removes $i$ with probability at least $1-\exp(-(k-2m+2)^2\kappa^2/(2k))$.
+\end{proof}
+
+\textbf{Exact probabilities.} The bounds of Theorem~\ref{M-thm:separation} are conservative, because McDiarmid's inequality uses worst-case differences. Table~\ref{tab:exact} evaluates the probabilities exactly (by $2\times10^5$ draws, so up to a standard error below $0.001$) for the leave-one-out family and $\cK=\{3,10,30\}$. A rare group of $m$ members has its other members as the jurors of a member, in a random order, followed by the outsiders nearest to the group, which all members share; the corrupted head example is listed by 30 jurors at ranks 1 to 30, so that about $k$ of them use it at resolution $k$. The exact values are far above the bounds: clean rare members are kept with probability $0.96$ to $1.00$ in all configurations with $K=20$, corrupted head examples are removed with probability at least $0.99$, and $k$NN editing removes the members of small groups with probability close to one.
+
+\input{tables/exact_tab}
+
+\subsection{Proof of Proposition~\ref{M-prop:potential} (exit game)}
+
+\begin{restated}{Proposition~\ref{M-prop:potential}}
+For $\Phi(D)=\sum_{j\in S}\omega_j\,u(h_{D\setminus\{j\}};z_j)$ and $i\in D$, $\Phi(D)-\Phi(D\setminus\{i\})$ is the leave-one-out externality of $i$ with respect to $D$. The stay-or-exit game with common payoff $\Phi$ is an exact potential game; improvement paths terminate at pure Nash equilibria in which no kept example has negative externality and no removed example would have positive externality on re-entry.
+\end{restated}
+
+\begin{proof}
+\step{Step 1: the increment of $\Phi$.} For $i\in D$,
+\begin{equation}
+\Phi(D)-\Phi(D\setminus\{i\})=\sum_{j\in S}\omega_j\Big[u\big(h_{D\setminus\{j\}};z_j\big)-u\big(h_{D\setminus\{i,j\}};z_j\big)\Big].
+\label{eq:s-phi}
+\end{equation}
+For $j=i$ both predictors are trained on $D\setminus\{i\}$, so the term is zero. For $j\in D\setminus\{i\}$, the term compares the predictors trained on $D\setminus\{j\}$ with and without $i$, judged by $j$. For $j\notin D$, $D\setminus\{j\}=D$, and the term is the effect of $i$ on an outside juror. Hence~\eqref{eq:s-phi} is the weighted leave-one-out externality of $i$ with respect to $D$, judged by the jury $S\setminus\{i\}$.
+
+\step{Step 2: potential game.} The players are the examples, each choosing to stay or to exit, and every player receives the payoff $\Phi(D)$. When one player changes its strategy, its payoff changes by exactly the change of $\Phi$, which is the definition of an exact potential~\cite{monderer1996potential}. Every game with a common payoff has this property.
+
+\step{Step 3: termination and equilibria.} Along a sequence of strictly improving unilateral moves, $\Phi$ strictly increases, so no profile repeats, and since there are $2^n$ profiles the sequence is finite. At its end no unilateral move increases $\Phi$: for a kept example, $\Phi(D)-\Phi(D\setminus\{i\})\ge0$, a non-negative externality by Step 1; for a removed example, $\Phi(D\cup\{i\})-\Phi(D)\le0$. Such a profile is a pure Nash equilibrium.
+\end{proof}
+
+\noindent The first round of \JUDEX{} removes every example with a negative estimate \emph{simultaneously}. This is not a unilateral move, and the potential can decrease under it, because the externalities of the removed examples interact. The proposition therefore describes iterated cleaning, which \JUDEX{} does not perform (Table~\ref{tab:iter}).

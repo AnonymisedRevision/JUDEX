@@ -1,0 +1,41 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We address five questions. (Q1) Do peer-judged externalities estimate test-set externalities as the theory predicts? (Q2) Does cleaning by externality resolve the noise--tail dilemma on long-tailed data, and for which learners? (Q3) Does it hold up on standard, tabular and large real-noise benchmarks? (Q4) Does it carry over to networks trained or fine-tuned on raw inputs? (Q5) Which design choices matter, and what does it cost? Code, logs and the scripts that regenerate every table and figure are available at \url{https://github.com/AnonymisedRevision/JUDEX}.
+
+\subsection{Setup}
+\label{sec:exp-setup}
+
+\begin{table}[t]
+\centering
+\caption{Benchmarks. $n$: training examples; LT: long-tailed subpopulations inside every class. Development benchmarks were used to choose the configurations of all methods (Section~\ref{sec:exp-setup}).}
+\label{tab:data}
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrlll@{}}
+\toprule
+Benchmark & Mod. & $K$ & $n$ & Noise & Structure & Use\\
+\midrule
+CIFAR-100-LT & image & 20 & 14{,}260 & sym 20/40\%, asym 30\%, real & LT & dev.\\
+20NG-LT & text & 5 & 2{,}393 & sym 20/40\%, asym 30\% & LT & held out\\
+CIFAR-10N & image & 10 & 50{,}000 & real: aggre/rand1/worst & -- & dev.\\
+CIFAR-10 & image & 10 & 50{,}000 & class flips (20\%) & -- & dev.\\
+CIFAR-100N & image & 100 & 50{,}000 & real (40.2\%) & -- & dev.\\
+AG News & text & 4 & 30{,}000 & sym 20/40\%, asym 30\% & -- & held out\\
+OpenML ($\times6$) & tabular & 2--26 & 4.3k--36k & sym 20/40\% & -- & held out\\
+AlleNoise & text & 5{,}692 & 401{,}848 & real (14.7\%) & class tail & held out\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Long-tailed benchmarks.} To create the noise--tail dilemma under control, we follow Feldman's subpopulation model~\cite{feldman2020longtail} and the superclass hierarchies used for subpopulation shift~\cite{santurkar2021breeds}. \emph{CIFAR-100-LT} uses the 20 CIFAR-100 superclasses~\cite{krizhevsky2009cifar} as labels. Inside each superclass, the five subclasses receive $500$, $150$, $45$, $14$ and $4$ training images in random order, so every class is a long-tailed mixture of subpopulations. We inject symmetric noise (20\%, 40\%), asymmetric noise (30\%, to the most similar superclass, one map for all encoders) and \emph{real} human noise, namely the superclass labels of CIFAR-100N~\cite{wei2022cifarn}. \emph{20NG-LT} does the same for 20 Newsgroups~\cite{lang1995newsweeder} with five topical superclasses and geometric subgroup sizes from 400 down to 3.
+
+\textbf{Standard, tabular and large benchmarks.} CIFAR-10N and CIFAR-100N contain real annotator noise~\cite{wei2022cifarn}. CIFAR-10 with the standard flips between similar classes (probability 0.4)~\cite{patrini2017correction} and AG News~\cite{zhang2015agnews} with symmetric and cyclic noise complete the image and text set. Six OpenML~\cite{vanschoren2014openml} tabular datasets (letter, pendigits, satimage, magic, phoneme, electricity) receive 20\% or 40\% symmetric noise. \emph{AlleNoise}~\cite{raczkowska2025allenoise} contains 502{,}310 product titles in 5{,}692 categories with the category chosen by the seller (14.8\% wrong) and the category chosen by human annotators; its classes are naturally long-tailed (median size 18 in our training split). We use a fixed random 80\% for training and evaluate on clean labels.
+
+\textbf{Protocol.} Every test set is split once, by subpopulation or class, into a validation half and a test half. The configurations of \emph{all} methods, \JUDEX{} included, were chosen on the development benchmarks of Table~\ref{tab:data}, with the seeds used during the method's development (0 and 1) and the DINOv2 encoder. The criterion was the mean validation accuracy of three learners: in-distribution accuracy on long-tailed data, and balanced accuracy for the methods that target the balanced distribution. Each baseline had a grid of neighbourhood sizes (3, 10, 30 and the multi-resolution set), training epochs or clustering scale; the grids and all validation scores are in Table~\ref{S-tab:tuning}. All reported numbers use fresh seeds (10 to 12 on the long-tailed and tabular benchmarks and for the networks of Section~\ref{sec:exp-deep}, 10 and 11 on the standard benchmarks, 10 on AlleNoise) and the test halves, which played no part in this selection. No cleaning method was ever configured on 20NG-LT, AG News, the tabular datasets or AlleNoise. An exploratory stage that shaped the method before this protocol did use test accuracy on the CIFAR benchmarks (Section~\ref{S-sec:s-details}), so we also report the held-out benchmarks separately.
+
+\textbf{Representations and learners.} Images are embedded with frozen DINOv2 ViT-S/14~\cite{oquab2024dinov2} and CLIP ViT-B/16~\cite{radford2021clip}, and texts with the sentence transformers all-mpnet-base-v2 and all-MiniLM-L12-v2~\cite{reimers2019sbert}; tabular features are standardized. Every cleaner returns a subset of the training set, on which we train four learners: a 1-NN classifier; a linear probe (multinomial logistic regression); an MLP with two hidden layers of 1{,}024 units trained for 150 epochs without regularization, which interpolates the noisy training set; and a regularized MLP (dropout 0.5, weight decay 0.05, 20 epochs).
+
+\textbf{Baselines.} The fit-based cleaners are $k$NN editing (ENN, the voting rule of SimiFeat)~\cite{wilson1972enn,zhu2022simifeat}, also with refined voters, confident learning (CL)~\cite{northcutt2021confident}, AUM~\cite{pleiss2020aum}, small-loss~\cite{han2018coteaching}, Data-OOB~\cite{kwon2023dataoob} and the prototype detector of RoLT~\cite{wei2026rolt}. The reverse-neighbourhood rules are DROP3~\cite{wilson2000drop}, a reverse-$k$NN agreement rule that removes an example when the examples listing it among their nearest neighbours disagree with its label more than they agree, also with refined voters, and bad hubness~\cite{radovanovic2009hubs,tomasev2015noise}. The validation-free values are LOOCV-Banzhaf~\cite{jahagirdar2024validationfree} with a $k$NN proxy and Self-KNN-Shapley, KNN-Shapley~\cite{jia2019knnshapley} with every training example as a leave-one-out validation point, also with refined validators. Refinement uses the same three rounds as \JUDEX{}. The privileged methods receive the clean labels of a sample: KNN-Shapley$^\dagger$ of a sample from the training distribution (1{,}000 re-annotated training examples, or 20\% of the training set on 20NG-LT), KNN-Shapley$^\ddagger$ and \JUDEX$^\ddagger$ of an equally large sample of the deployment distribution (the validation half). Every method uses its natural decision rule, the sign rule for value-based methods; pure ranking methods (small-loss, Data-OOB, bad hubness) receive the true noise rate $\eta$ and remove the top-$\eta$ fraction, and ``$^\eta$'' marks other methods given the same budget.
+
+\textbf{Metrics.} On long-tailed benchmarks the primary metric is the \emph{in-distribution} accuracy, the test accuracy reweighted to the training frequency of each subclass. It is the quantity that \JUDEX{}, every validation-free method and KNN-Shapley$^\dagger$ target, and the one for which Feldman's argument shows that memorizing rare examples matters. We also report the accuracy on rare subclasses (at most 14 training examples on CIFAR-100-LT, fewer than 25 on 20NG-LT), the subpopulation-balanced accuracy, which rewards removing clean head examples, the share of the training set removed, and the share of clean head and clean rare examples removed (\emph{head} and \emph{tail erosion}). Statistical tests use the benchmark-encoder cell, averaged over seeds, as the unit, because the runs of a cell share their data.

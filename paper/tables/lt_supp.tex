@@ -1,0 +1,416 @@
+\begin{table*}[h]
+\centering
+\caption{Long-tailed benchmarks: in-distribution accuracy (\%) of the 1-NN learner per setting (mean over both encoders and three seeds).}
+\label{tab:lt-ind}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & C100 S20 & C100 S40 & C100 A30 & C100 Real & 20NG S20 & 20NG S40 & 20NG A30 & Avg\\
+\midrule
+No cleaning & 69.6 & 52.6 & 61.7 & 69.4 & 68.1 & 52.0 & 60.0 & 61.9\\
+\midrule
+$k$NN editing (ENN) & 85.9 & 85.1 & 83.5 & 82.2 & 84.0 & 82.9 & 82.9 & 83.8\\
+ENN, refined voters & 85.5 & 84.7 & 83.7 & 82.3 & 84.1 & \underline{83.0} & 83.2 & 83.8\\
+Confident learning & 81.7 & 79.4 & 75.3 & 78.6 & 81.3 & 79.5 & 78.5 & 79.2\\
+AUM & 86.0 & 84.1 & 81.8 & 81.5 & 83.2 & 79.6 & 77.1 & 81.9\\
+RoLT prototypes & 80.2 & 72.8 & 69.2 & 75.4 & 81.3 & 75.5 & 72.7 & 75.3\\
+Small-loss$^{\eta}$ & 85.3 & 84.1 & 76.7 & 81.3 & 82.9 & 80.8 & 72.5 & 80.5\\
+Data-OOB$^{\eta}$ & 82.1 & 82.4 & 81.3 & 81.8 & 81.5 & 81.7 & 80.4 & 81.6\\
+\midrule
+DROP3 & 84.2 & 83.1 & 77.5 & 80.8 & 80.8 & 79.5 & 76.4 & 80.3\\
+DROP, strict rule & 73.8 & 60.1 & 65.7 & 71.7 & 71.7 & 56.8 & 63.9 & 66.2\\
+Reverse-$k$NN rule & 86.8 & 85.1 & 82.9 & 82.9 & 84.2 & 82.4 & 80.4 & 83.5\\
+Reverse-$k$NN, refined & \textbf{86.9} & \textbf{86.2} & \textbf{86.1} & \underline{83.2} & 84.5 & \textbf{83.3} & \textbf{83.9} & 84.9\\
+Bad hubness$^{\eta}$ & 82.5 & 72.3 & 75.3 & 78.4 & 79.1 & 68.3 & 71.5 & 75.3\\
+\midrule
+LOOCV-Banzhaf & 86.3 & 85.7 & 83.9 & 83.0 & 84.1 & 82.7 & 82.2 & 84.0\\
+Self-KNN-Shapley & 86.9 & 85.3 & 81.0 & 82.3 & 83.9 & 80.7 & 79.4 & 82.8\\
+Self-KNN-Shapley, refined & 86.8 & 85.6 & 84.5 & 82.6 & 83.9 & 81.9 & 83.1 & 84.1\\
+\midrule
+\JUDEX{} (ours) & \underline{86.9} & 85.8 & \underline{85.4} & 83.2 & 84.6 & 82.5 & \underline{83.4} & 84.5\\
+\JUDEX-conf (ours) & 86.7 & 85.0 & 84.7 & 82.6 & 84.4 & 81.9 & 82.9 & 84.0\\
+\JUDEX$^{\eta}$ (ours) & 86.1 & 85.4 & 84.9 & 82.9 & 83.2 & 82.1 & 82.7 & 83.9\\
+\JUDEX, $R=1$ (ours) & 86.8 & 85.7 & 83.1 & \textbf{83.3} & \underline{84.7} & 82.3 & 82.7 & 84.1\\
+\JUDEX-bal (ours) & 86.8 & \underline{85.9} & 85.3 & 83.2 & \textbf{84.7} & 82.7 & 83.1 & 84.5\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 85.9 & 84.7 & 84.7 & 84.0 & 83.9 & 81.4 & 83.0 & 83.9\\
+KNN-Shapley$^{\dagger\eta}$ & 85.4 & 84.4 & 84.4 & 84.3 & 82.9 & 81.8 & 82.6 & 83.7\\
+KNN-Shapley$^{\ddagger}$ & 85.7 & 83.6 & 82.9 & 80.9 & 83.3 & 79.4 & 82.4 & 82.6\\
+KNN-Shapley$^{\ddagger\eta}$ & 84.3 & 83.2 & 82.2 & 80.9 & 81.4 & 78.6 & 81.2 & 81.7\\
+\JUDEX$^{\ddagger}$ (ours) & 86.2 & 84.9 & 84.3 & 82.4 & 84.8 & 82.5 & 83.5 & 84.1\\
+\midrule
+Oracle & 85.9 & 85.2 & 85.5 & 85.7 & 83.8 & 82.6 & 83.5 & 84.6\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[h]
+\centering
+\caption{Long-tailed benchmarks: in-distribution accuracy (\%) of the Linear learner per setting (mean over both encoders and three seeds).}
+\label{tab:lt-ind-lin}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & C100 S20 & C100 S40 & C100 A30 & C100 Real & 20NG S20 & 20NG S40 & 20NG A30 & Avg\\
+\midrule
+No cleaning & 88.9 & 88.0 & 80.8 & 84.2 & 79.4 & 71.0 & 67.0 & 79.9\\
+\midrule
+$k$NN editing (ENN) & 87.8 & 87.7 & 86.4 & 84.1 & \textbf{84.9} & 84.1 & 83.5 & 85.5\\
+ENN, refined voters & 87.5 & 87.3 & 86.2 & 83.7 & 84.7 & \underline{84.3} & \textbf{84.2} & 85.4\\
+Confident learning & 88.6 & 87.5 & 81.7 & \textbf{85.6} & 83.6 & 82.4 & 80.6 & 84.3\\
+AUM & \underline{88.9} & \textbf{88.7} & 86.2 & 84.8 & 84.0 & 82.5 & 79.1 & 84.9\\
+RoLT prototypes & 86.0 & 86.2 & 79.4 & 82.5 & 81.1 & 76.1 & 73.9 & 80.7\\
+Small-loss$^{\eta}$ & \textbf{89.1} & 88.5 & 82.6 & 83.8 & 83.8 & 83.1 & 73.8 & 83.5\\
+Data-OOB$^{\eta}$ & 88.5 & 88.0 & 85.9 & 84.6 & 83.6 & 83.3 & 81.5 & 85.1\\
+\midrule
+DROP3 & 88.4 & 88.1 & 84.8 & \underline{85.2} & 83.4 & 82.2 & 77.0 & 84.2\\
+DROP, strict rule & 88.9 & 88.1 & 82.6 & 84.2 & 79.8 & 72.3 & 69.8 & 80.8\\
+Reverse-$k$NN rule & 87.9 & 87.2 & 86.5 & 83.6 & \underline{84.7} & 84.1 & 81.6 & 85.1\\
+Reverse-$k$NN, refined & 87.8 & 87.6 & 87.4 & 83.8 & 84.5 & 84.1 & \underline{83.7} & 85.6\\
+Bad hubness$^{\eta}$ & 88.7 & 87.9 & 84.1 & 84.0 & 82.0 & 75.7 & 75.1 & 82.5\\
+\midrule
+LOOCV-Banzhaf & 87.3 & 87.9 & 86.6 & 83.1 & 84.6 & \textbf{84.5} & 82.9 & 85.3\\
+Self-KNN-Shapley & 88.6 & \underline{88.6} & 84.7 & 84.6 & 84.2 & 82.7 & 80.3 & 84.8\\
+Self-KNN-Shapley, refined & 88.4 & 88.5 & 86.4 & 84.0 & 84.4 & 83.3 & 82.9 & 85.4\\
+\midrule
+\JUDEX{} (ours) & 88.3 & 88.5 & 87.5 & 84.8 & 84.5 & 84.1 & 83.3 & 85.9\\
+\JUDEX-conf (ours) & 88.5 & 88.6 & \underline{87.5} & 85.0 & 84.1 & 83.2 & 83.0 & 85.7\\
+\JUDEX$^{\eta}$ (ours) & 88.8 & 88.5 & \textbf{87.6} & 84.9 & 84.0 & 83.5 & 82.5 & 85.7\\
+\JUDEX, $R=1$ (ours) & 88.3 & 88.4 & 86.4 & 84.7 & 84.6 & 83.8 & 82.0 & 85.5\\
+\JUDEX-bal (ours) & 88.2 & 88.4 & 87.5 & 84.6 & 84.3 & 84.0 & 83.4 & 85.8\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 88.5 & 88.3 & 87.6 & 86.9 & 83.9 & 82.9 & 84.0 & 86.0\\
+KNN-Shapley$^{\dagger\eta}$ & 88.6 & 88.2 & 87.6 & 86.8 & 83.4 & 83.4 & 83.5 & 85.9\\
+KNN-Shapley$^{\ddagger}$ & 88.0 & 87.8 & 86.7 & 84.7 & 83.2 & 80.6 & 82.4 & 84.8\\
+KNN-Shapley$^{\ddagger\eta}$ & 88.5 & 87.9 & 86.6 & 84.6 & 82.8 & 80.6 & 81.5 & 84.7\\
+\JUDEX$^{\ddagger}$ (ours) & 88.1 & 88.1 & 87.2 & 85.2 & 83.9 & 82.9 & 83.1 & 85.5\\
+\midrule
+Oracle & 89.2 & 89.1 & 89.1 & 88.3 & 84.4 & 83.9 & 84.1 & 86.9\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[h]
+\centering
+\caption{Long-tailed benchmarks: in-distribution accuracy (\%) of the MLP learner per setting (mean over both encoders and three seeds).}
+\label{tab:lt-ind-mlp}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & C100 S20 & C100 S40 & C100 A30 & C100 Real & 20NG S20 & 20NG S40 & 20NG A30 & Avg\\
+\midrule
+No cleaning & 81.2 & 65.9 & 66.6 & 77.1 & 74.0 & 61.0 & 61.9 & 69.7\\
+\midrule
+$k$NN editing (ENN) & 89.0 & \underline{88.6} & 85.5 & 84.8 & \textbf{84.8} & 83.8 & 83.0 & 85.7\\
+ENN, refined voters & 88.7 & 88.0 & 86.6 & 84.8 & 84.2 & \underline{83.9} & \textbf{83.9} & 85.7\\
+Confident learning & 86.1 & 84.0 & 77.8 & 82.6 & 81.7 & 81.1 & 78.7 & 81.7\\
+AUM & \textbf{90.3} & 87.9 & 83.9 & 84.6 & 84.2 & 82.0 & 78.7 & 84.5\\
+RoLT prototypes & 84.6 & 78.6 & 70.5 & 78.1 & 80.0 & 74.6 & 71.1 & 76.8\\
+Small-loss$^{\eta}$ & 89.8 & 88.0 & 77.2 & 83.6 & 82.8 & 82.5 & 69.9 & 82.0\\
+Data-OOB$^{\eta}$ & 87.0 & 86.2 & 83.5 & 85.0 & 82.2 & 82.5 & 79.9 & 83.7\\
+\midrule
+DROP3 & 87.5 & 86.4 & 79.3 & 83.5 & 83.6 & 82.3 & 76.9 & 82.8\\
+DROP, strict rule & 82.4 & 71.4 & 69.7 & 78.2 & 74.7 & 64.7 & 66.2 & 72.5\\
+Reverse-$k$NN rule & 88.8 & 86.6 & 82.8 & 84.1 & 84.5 & 83.2 & 80.5 & 84.4\\
+Reverse-$k$NN, refined & 88.9 & 87.2 & 87.1 & 84.8 & 84.4 & \textbf{83.9} & \underline{83.5} & 85.7\\
+Bad hubness$^{\eta}$ & 84.7 & 77.8 & 75.9 & 80.2 & 79.3 & 73.3 & 73.7 & 77.8\\
+\midrule
+LOOCV-Banzhaf & 88.6 & 88.6 & 85.5 & 84.8 & \underline{84.6} & 83.8 & 82.1 & 85.4\\
+Self-KNN-Shapley & \underline{89.8} & 88.5 & 81.3 & 84.4 & 83.5 & 81.4 & 78.8 & 84.0\\
+Self-KNN-Shapley, refined & 89.4 & 88.5 & 85.9 & 84.5 & 83.9 & 82.4 & 82.4 & 85.3\\
+\midrule
+\JUDEX{} (ours) & 89.6 & \textbf{88.6} & \textbf{87.2} & \textbf{85.4} & 84.5 & 83.8 & 82.8 & 86.0\\
+\JUDEX-conf (ours) & 89.6 & 87.8 & 86.6 & \underline{85.1} & 83.8 & 82.3 & 82.5 & 85.4\\
+\JUDEX$^{\eta}$ (ours) & 88.8 & 87.2 & 86.3 & 85.1 & 82.7 & 83.1 & 82.1 & 85.1\\
+\JUDEX, $R=1$ (ours) & 89.6 & 88.5 & 84.6 & 85.1 & 84.5 & 83.3 & 81.4 & 85.3\\
+\JUDEX-bal (ours) & 89.3 & 88.4 & \underline{87.1} & 84.7 & 84.4 & 83.6 & 83.1 & 85.8\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 89.1 & 87.4 & 86.6 & 86.0 & 83.4 & 82.3 & 83.3 & 85.5\\
+KNN-Shapley$^{\dagger\eta}$ & 87.9 & 87.2 & 86.4 & 86.4 & 82.4 & 82.8 & 82.7 & 85.1\\
+KNN-Shapley$^{\ddagger}$ & 87.6 & 85.7 & 83.6 & 82.5 & 81.9 & 79.1 & 81.4 & 83.1\\
+KNN-Shapley$^{\ddagger\eta}$ & 86.8 & 85.5 & 82.7 & 82.4 & 81.2 & 78.9 & 80.2 & 82.5\\
+\JUDEX$^{\ddagger}$ (ours) & 88.6 & 87.5 & 85.8 & 83.8 & 83.5 & 82.2 & 82.6 & 84.9\\
+\midrule
+Oracle & 90.0 & 89.8 & 89.9 & 89.8 & 83.5 & 83.0 & 83.5 & 87.1\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[h]
+\centering
+\caption{Long-tailed benchmarks: in-distribution accuracy (\%) of the Reg.\ MLP learner per setting (mean over both encoders and three seeds).}
+\label{tab:lt-ind-mlpr}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & C100 S20 & C100 S40 & C100 A30 & C100 Real & 20NG S20 & 20NG S40 & 20NG A30 & Avg\\
+\midrule
+No cleaning & 89.9 & 88.8 & 82.9 & 84.2 & 83.4 & 78.8 & 72.8 & 83.0\\
+\midrule
+$k$NN editing (ENN) & 88.6 & 88.0 & 86.5 & 85.0 & 84.5 & 83.9 & 83.1 & 85.6\\
+ENN, refined voters & 88.3 & 87.4 & 86.6 & 85.0 & 84.6 & 84.2 & \textbf{83.9} & 85.7\\
+Confident learning & 89.6 & 87.8 & 82.2 & \textbf{86.2} & 84.1 & 83.6 & 81.3 & 85.0\\
+AUM & \textbf{89.9} & \underline{88.8} & 85.8 & 85.0 & 83.8 & 74.2 & 73.7 & 83.0\\
+RoLT prototypes & 86.9 & 86.5 & 79.8 & 82.0 & 82.0 & 80.1 & 76.8 & 82.0\\
+Small-loss$^{\eta}$ & 89.8 & 88.8 & 81.6 & 84.1 & 84.0 & 83.2 & 73.5 & 83.6\\
+Data-OOB$^{\eta}$ & 89.3 & 88.4 & 86.2 & 84.9 & 84.4 & 83.4 & 81.8 & 85.5\\
+\midrule
+DROP3 & 71.2 & 64.5 & 70.4 & 71.4 & 68.4 & 71.5 & 64.6 & 68.8\\
+DROP, strict rule & \underline{89.8} & 88.8 & 83.9 & 84.4 & 83.4 & 81.2 & 76.1 & 83.9\\
+Reverse-$k$NN rule & 88.4 & 86.0 & 85.8 & 84.1 & 84.4 & 83.5 & 82.3 & 84.9\\
+Reverse-$k$NN, refined & 88.8 & 87.0 & 87.4 & 84.8 & 84.6 & 84.0 & \underline{83.6} & 85.8\\
+Bad hubness$^{\eta}$ & 89.5 & 87.8 & 84.2 & 84.2 & 84.1 & 83.3 & 79.1 & 84.6\\
+\midrule
+LOOCV-Banzhaf & 88.0 & 87.9 & 86.6 & 84.3 & \textbf{84.7} & 84.1 & 82.6 & 85.5\\
+Self-KNN-Shapley & 89.7 & 88.8 & 85.1 & 85.1 & 84.5 & 83.8 & 81.0 & 85.4\\
+Self-KNN-Shapley, refined & 89.5 & 88.6 & 86.8 & 85.1 & \underline{84.7} & 84.0 & 83.3 & 86.0\\
+\midrule
+\JUDEX{} (ours) & 89.0 & 88.6 & 87.9 & 85.3 & 84.5 & \underline{84.3} & 83.3 & 86.1\\
+\JUDEX-conf (ours) & 89.5 & 88.8 & \underline{87.9} & 85.3 & 84.4 & 84.1 & 83.4 & 86.2\\
+\JUDEX$^{\eta}$ (ours) & 89.7 & \textbf{88.9} & \textbf{87.9} & \underline{85.3} & 84.6 & 84.3 & 83.2 & 86.3\\
+\JUDEX, $R=1$ (ours) & 89.1 & 88.6 & 86.5 & 85.2 & 84.4 & 83.9 & 82.0 & 85.7\\
+\JUDEX-bal (ours) & 89.1 & 88.4 & 87.4 & 84.9 & 84.4 & \textbf{84.4} & 82.9 & 85.9\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 89.4 & 88.6 & 87.7 & 87.0 & 84.3 & 83.5 & 83.6 & 86.3\\
+KNN-Shapley$^{\dagger\eta}$ & 89.7 & 88.6 & 87.9 & 86.9 & 84.1 & 83.9 & 83.8 & 86.4\\
+KNN-Shapley$^{\ddagger}$ & 88.3 & 87.5 & 86.4 & 84.6 & 83.4 & 82.6 & 83.3 & 85.2\\
+KNN-Shapley$^{\ddagger\eta}$ & 89.4 & 87.9 & 86.3 & 84.2 & 83.9 & 82.3 & 82.5 & 85.2\\
+\JUDEX$^{\ddagger}$ (ours) & 88.0 & 88.0 & 87.2 & 84.9 & 83.8 & 83.5 & 83.5 & 85.6\\
+\midrule
+Oracle & 90.3 & 89.4 & 89.9 & 88.7 & 84.9 & 84.6 & 84.9 & 87.5\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[h]
+\centering
+\caption{Long-tailed benchmarks: accuracy (\%) of the interpolating MLP on the rare subpopulations per setting.}
+\label{tab:lt-rare}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & C100 S20 & C100 S40 & C100 A30 & C100 Real & 20NG S20 & 20NG S40 & 20NG A30 & Avg\\
+\midrule
+No cleaning & 56.0 & 43.1 & 50.3 & 61.9 & 54.7 & 47.0 & 48.2 & 51.6\\
+\midrule
+$k$NN editing (ENN) & 59.0 & 58.8 & 54.1 & 61.9 & 62.3 & 60.4 & 59.5 & 59.4\\
+ENN, refined voters & 58.0 & 57.3 & 54.3 & 61.2 & 60.9 & 59.3 & 60.2 & 58.7\\
+Confident learning & 58.0 & 52.0 & 51.7 & 61.8 & 59.9 & 58.4 & 56.7 & 56.9\\
+AUM & 64.8 & 61.1 & 56.1 & \textbf{67.7} & 63.3 & 62.7 & 58.5 & 62.0\\
+RoLT prototypes & 50.1 & 44.6 & 41.0 & 52.0 & 46.1 & 42.4 & 43.9 & 45.7\\
+Small-loss$^{\eta}$ & 63.9 & 60.5 & 50.4 & 64.9 & 62.6 & 63.7 & 45.1 & 58.7\\
+Data-OOB$^{\eta}$ & 58.6 & 57.4 & 54.0 & 61.7 & 59.1 & 60.4 & 56.4 & 58.2\\
+\midrule
+DROP3 & 55.2 & 55.4 & 49.8 & 60.0 & 61.9 & 62.3 & 56.3 & 57.3\\
+DROP, strict rule & 57.3 & 45.1 & 51.2 & 62.6 & 56.4 & 46.7 & 49.1 & 52.6\\
+Reverse-$k$NN rule & 62.8 & 58.7 & 56.1 & 66.1 & \underline{65.8} & 62.7 & 60.3 & 61.8\\
+Reverse-$k$NN, refined & 63.1 & 60.3 & 59.6 & 66.6 & 64.3 & \textbf{64.0} & 63.0 & 63.0\\
+Bad hubness$^{\eta}$ & 57.5 & 48.2 & 51.1 & 63.4 & 59.8 & 54.5 & 53.7 & 55.5\\
+\midrule
+LOOCV-Banzhaf & 58.6 & 60.0 & 55.8 & 62.1 & 61.0 & 61.9 & 58.9 & 59.8\\
+Self-KNN-Shapley & 64.7 & 61.1 & 54.9 & 66.3 & 64.6 & 62.1 & 58.1 & 61.7\\
+Self-KNN-Shapley, refined & 64.5 & \textbf{61.9} & 58.1 & 65.6 & 65.5 & 63.4 & 61.9 & 63.0\\
+\midrule
+\JUDEX{} (ours) & \textbf{65.7} & 61.9 & \underline{61.0} & \underline{67.4} & 64.8 & \underline{64.0} & \underline{63.4} & 64.0\\
+\JUDEX-conf (ours) & 64.5 & 59.8 & 59.0 & 66.9 & 65.1 & 63.2 & 62.6 & 63.0\\
+\JUDEX$^{\eta}$ (ours) & 61.8 & 59.5 & 58.4 & 66.6 & 64.2 & 63.2 & 62.2 & 62.3\\
+\JUDEX, $R=1$ (ours) & 63.6 & 60.3 & 57.9 & 66.4 & 64.4 & 62.4 & 59.6 & 62.1\\
+\JUDEX-bal (ours) & \underline{65.0} & \underline{61.9} & \textbf{61.1} & 67.3 & \textbf{66.3} & 64.0 & \textbf{64.3} & 64.3\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 62.7 & 60.0 & 57.0 & 63.0 & 63.4 & 62.8 & 59.8 & 61.2\\
+KNN-Shapley$^{\dagger\eta}$ & 61.3 & 59.1 & 56.0 & 62.5 & 62.7 & 62.5 & 59.8 & 60.5\\
+KNN-Shapley$^{\ddagger}$ & 70.5 & 67.6 & 70.2 & 72.5 & 75.9 & 75.6 & 75.2 & 72.5\\
+KNN-Shapley$^{\ddagger\eta}$ & 68.1 & 66.3 & 69.1 & 72.7 & 71.7 & 76.1 & 73.0 & 71.0\\
+\JUDEX$^{\ddagger}$ (ours) & 71.0 & 68.5 & 71.4 & 73.0 & 77.2 & 77.5 & 76.1 & 73.5\\
+\midrule
+Oracle & 65.6 & 64.5 & 65.0 & 67.8 & 63.8 & 63.6 & 63.7 & 64.9\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[h]
+\centering
+\caption{Long-tailed benchmarks: accuracy (\%) of the linear probe on the rare subpopulations per setting.}
+\label{tab:lt-rare-lin}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & C100 S20 & C100 S40 & C100 A30 & C100 Real & 20NG S20 & 20NG S40 & 20NG A30 & Avg\\
+\midrule
+No cleaning & 61.4 & 59.8 & 52.4 & 65.1 & 58.5 & 51.5 & 49.2 & 56.8\\
+\midrule
+$k$NN editing (ENN) & 56.7 & 56.8 & 55.2 & 59.6 & 62.0 & 60.8 & 59.6 & 58.7\\
+ENN, refined voters & 56.5 & 56.1 & 54.9 & 58.9 & 61.2 & 60.2 & 60.1 & 58.3\\
+Confident learning & 60.2 & 58.3 & 53.5 & 63.3 & 61.7 & 60.0 & 58.0 & 59.3\\
+AUM & 61.0 & \underline{60.7} & 57.4 & 63.9 & 63.5 & 62.9 & 59.7 & 61.3\\
+RoLT prototypes & 53.0 & 52.9 & 46.7 & 54.8 & 46.1 & 43.3 & 44.8 & 48.8\\
+Small-loss$^{\eta}$ & 61.1 & 60.0 & 53.2 & 62.4 & 63.7 & \textbf{64.7} & 49.1 & 59.2\\
+Data-OOB$^{\eta}$ & 59.1 & 58.5 & 55.4 & 60.2 & 61.0 & 61.9 & 57.4 & 59.1\\
+\midrule
+DROP3 & 58.4 & 58.3 & 55.1 & 62.5 & 62.0 & 62.4 & 56.8 & 59.3\\
+DROP, strict rule & \underline{61.2} & 60.0 & 54.6 & \textbf{65.2} & 59.9 & 51.3 & 50.9 & 57.6\\
+Reverse-$k$NN rule & 59.9 & 59.0 & 58.7 & 62.8 & 65.6 & 63.8 & 61.0 & 61.5\\
+Reverse-$k$NN, refined & 59.8 & 59.2 & 59.1 & 62.9 & 63.9 & 63.9 & 63.0 & 61.7\\
+Bad hubness$^{\eta}$ & \textbf{61.4} & \textbf{60.7} & 56.5 & \textbf{65.2} & 61.5 & 55.3 & 54.7 & 59.3\\
+\midrule
+LOOCV-Banzhaf & 56.4 & 58.0 & 56.3 & 58.6 & 61.0 & 62.0 & 59.4 & 58.8\\
+Self-KNN-Shapley & 60.6 & 60.4 & 56.8 & 63.4 & 64.9 & 63.4 & 59.0 & 61.2\\
+Self-KNN-Shapley, refined & 60.2 & 60.2 & 57.8 & 62.6 & \underline{65.7} & 64.3 & 61.9 & 61.8\\
+\midrule
+\JUDEX{} (ours) & 60.6 & 60.5 & \underline{59.4} & 63.3 & 64.4 & 64.3 & \underline{63.1} & 62.2\\
+\JUDEX-conf (ours) & 60.8 & 60.4 & 59.2 & \underline{64.0} & 65.2 & 63.9 & 62.3 & 62.3\\
+\JUDEX$^{\eta}$ (ours) & 60.9 & 60.4 & 59.1 & 63.9 & 64.9 & 63.6 & 62.1 & 62.1\\
+\JUDEX, $R=1$ (ours) & 59.9 & 60.0 & 58.2 & 62.7 & 63.9 & 63.4 & 60.6 & 61.2\\
+\JUDEX-bal (ours) & 60.8 & 60.4 & \textbf{59.9} & 63.4 & \textbf{66.0} & \underline{64.6} & \textbf{63.5} & 62.7\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 59.8 & 59.8 & 57.3 & 61.2 & 64.2 & 64.1 & 61.0 & 61.1\\
+KNN-Shapley$^{\dagger\eta}$ & 60.3 & 59.8 & 57.6 & 60.5 & 64.3 & 63.7 & 60.7 & 61.0\\
+KNN-Shapley$^{\ddagger}$ & 65.1 & 65.0 & 67.2 & 68.3 & 76.8 & 76.7 & 75.4 & 70.6\\
+KNN-Shapley$^{\ddagger\eta}$ & 63.9 & 64.6 & 66.4 & 68.2 & 73.2 & 76.8 & 73.5 & 69.5\\
+\JUDEX$^{\ddagger}$ (ours) & 65.4 & 65.1 & 67.3 & 68.1 & 76.4 & 77.6 & 75.9 & 70.8\\
+\midrule
+Oracle & 61.4 & 61.4 & 61.5 & 63.0 & 64.9 & 64.2 & 64.7 & 63.0\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[h]
+\centering
+\caption{Long-tailed benchmarks: subpopulation-balanced accuracy (\%) of the interpolating MLP per setting.}
+\label{tab:lt-bal}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & C100 S20 & C100 S40 & C100 A30 & C100 Real & 20NG S20 & 20NG S40 & 20NG A30 & Avg\\
+\midrule
+No cleaning & 68.7 & 54.6 & 58.6 & 69.6 & 64.9 & 54.2 & 55.5 & 60.9\\
+\midrule
+$k$NN editing (ENN) & 73.9 & 73.4 & 69.3 & 73.5 & 73.1 & 71.5 & 70.7 & 72.2\\
+ENN, refined voters & 73.0 & 72.2 & 69.9 & 72.9 & 72.3 & 71.2 & 71.4 & 71.8\\
+Confident learning & 71.2 & 66.6 & 63.2 & 71.7 & 70.6 & 68.9 & 66.9 & 68.4\\
+AUM & \underline{77.5} & 74.3 & 69.4 & \underline{76.2} & 73.9 & 72.0 & 68.4 & 73.1\\
+RoLT prototypes & 65.8 & 60.2 & 53.3 & 63.7 & 61.9 & 57.7 & 56.9 & 59.9\\
+Small-loss$^{\eta}$ & 76.9 & 74.1 & 62.9 & 74.4 & 72.6 & 72.7 & 57.5 & 70.2\\
+Data-OOB$^{\eta}$ & 72.7 & 71.3 & 68.0 & 73.5 & 70.5 & 71.0 & 67.9 & 70.7\\
+\midrule
+DROP3 & 71.2 & 70.7 & 63.9 & 71.8 & 72.4 & 71.5 & 66.6 & 69.7\\
+DROP, strict rule & 70.0 & 58.3 & 60.3 & 70.5 & 66.0 & 55.8 & 58.1 & 62.7\\
+Reverse-$k$NN rule & 75.9 & 72.5 & 69.2 & 75.3 & \underline{75.2} & 72.4 & 70.6 & 73.0\\
+Reverse-$k$NN, refined & 76.0 & 73.7 & 73.4 & 75.8 & 74.4 & 73.5 & \underline{73.1} & 74.3\\
+Bad hubness$^{\eta}$ & 71.3 & 63.2 & 63.4 & 71.9 & 69.7 & 63.5 & 63.6 & 66.7\\
+\midrule
+LOOCV-Banzhaf & 73.7 & 74.3 & 70.0 & 73.4 & 72.6 & 72.5 & 70.1 & 72.4\\
+Self-KNN-Shapley & 77.2 & 74.8 & 67.3 & 75.5 & 74.0 & 71.4 & 68.2 & 72.6\\
+Self-KNN-Shapley, refined & 76.8 & 75.1 & 71.4 & 75.0 & 74.5 & 72.7 & 72.1 & 74.0\\
+\midrule
+\JUDEX{} (ours) & \textbf{77.6} & \textbf{75.4} & \textbf{73.9} & \textbf{76.5} & 74.6 & \textbf{73.6} & 73.1 & 74.9\\
+\JUDEX-conf (ours) & 77.1 & 73.9 & 72.6 & 76.2 & 74.5 & 72.6 & 72.5 & 74.2\\
+\JUDEX$^{\eta}$ (ours) & 75.3 & 73.5 & 72.2 & 76.0 & 73.3 & 73.0 & 72.0 & 73.6\\
+\JUDEX, $R=1$ (ours) & 76.7 & 74.4 & 70.4 & 75.9 & 74.4 & 72.5 & 70.1 & 73.5\\
+\JUDEX-bal (ours) & 77.1 & \underline{75.3} & \underline{73.8} & 76.1 & \textbf{75.3} & \underline{73.6} & \textbf{73.5} & 75.0\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 75.9 & 73.4 & 71.3 & 74.0 & 73.6 & 72.4 & 71.4 & 73.1\\
+KNN-Shapley$^{\dagger\eta}$ & 74.4 & 72.8 & 70.7 & 74.2 & 72.6 & 72.7 & 71.1 & 72.6\\
+KNN-Shapley$^{\ddagger}$ & 79.0 & 76.6 & 76.6 & 77.7 & 79.4 & 78.1 & 78.7 & 78.0\\
+KNN-Shapley$^{\ddagger\eta}$ & 77.5 & 75.9 & 75.6 & 77.7 & 77.0 & 78.2 & 77.1 & 77.0\\
+\JUDEX$^{\ddagger}$ (ours) & 79.8 & 77.8 & 78.1 & 78.5 & 80.9 & 80.3 & 79.8 & 79.3\\
+\midrule
+Oracle & 78.0 & 77.2 & 77.6 & 78.8 & 73.6 & 73.3 & 73.6 & 76.0\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[h]
+\centering
+\caption{Long-tailed benchmarks: accuracy (\%) per subpopulation tier, averaged over the four learners, the encoders, the noise settings and three seeds, next to the head and tail erosion (\% of clean examples of the largest tier and of the two rarest tiers removed). Tier 1 holds the largest subclasses (500 images on CIFAR-100-LT, up to 400 documents on 20NG-LT) and tier 5 the smallest (4 images, 3 to 7 documents).}
+\label{tab:lt-tiers}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lccccc@{\hspace{5pt}}cc@{\hspace{9pt}}ccccc@{\hspace{5pt}}cc@{\hspace{9pt}}@{}}
+\toprule
+ & \multicolumn{7}{c}{CIFAR-100-LT} & \multicolumn{7}{c}{20NG-LT}\\
+\cmidrule(lr){2-8}\cmidrule(lr){9-15}
+Method & T1 & T2 & T3 & T4 & T5 & Head & Tail & T1 & T2 & T3 & T4 & T5 & Head & Tail\\
+\midrule
+No cleaning & 79.8 & 73.2 & 66.2 & 58.4 & 52.8 & 0.0 & 0.0 & 70.5 & 66.4 & 62.6 & 53.9 & 50.9 & 0.0 & 0.0\\
+\midrule
+$k$NN editing (ENN) & 89.9 & 81.5 & 70.9 & 60.5 & 54.0 & 9.7 & 40.9 & \underline{86.1} & 77.2 & 73.1 & 59.7 & 60.2 & 10.9 & 42.7\\
+ENN, refined voters & 89.9 & 81.1 & 70.1 & 60.0 & 53.4 & 9.5 & 41.1 & \textbf{86.4} & 76.9 & 73.8 & 59.0 & 59.7 & 9.6 & 44.3\\
+Confident learning & 87.8 & 76.6 & 67.3 & 59.5 & 54.2 & 4.3 & 10.4 & 83.6 & 76.2 & 69.3 & 59.6 & 58.4 & 6.7 & 19.9\\
+AUM & 89.4 & 82.0 & 72.9 & 64.4 & 57.8 & 9.9 & 20.7 & 82.2 & 76.9 & 70.0 & 61.1 & 58.3 & 62.1 & 64.4\\
+RoLT prototypes & 85.8 & 69.8 & 59.9 & 51.6 & 47.0 & 14.0 & 54.3 & 80.3 & 61.6 & 67.4 & 40.4 & 47.5 & 25.1 & 78.0\\
+Small-loss$^{\eta}$ & 88.0 & 80.4 & 71.2 & 62.4 & 56.3 & 5.1 & 21.0 & 81.3 & 76.3 & 68.6 & 58.3 & 57.7 & 7.8 & 26.1\\
+Data-OOB$^{\eta}$ & 89.0 & 80.7 & 70.3 & 60.9 & 54.7 & 4.7 & 25.0 & 84.4 & 77.1 & 71.5 & 59.7 & 59.0 & 4.7 & 27.7\\
+\midrule
+DROP3 & 84.1 & 75.2 & 66.3 & 56.1 & 49.9 & 84.5 & 82.7 & 79.6 & 70.8 & 65.6 & 55.3 & 55.6 & 76.9 & 76.9\\
+DROP, strict rule & 81.9 & 75.1 & 67.6 & 59.5 & 53.7 & 3.1 & 4.3 & 73.2 & 69.1 & 64.1 & 55.3 & 51.9 & 4.4 & 4.9\\
+Reverse-$k$NN rule & 88.8 & 81.6 & 72.6 & 64.3 & 56.7 & 29.5 & 46.3 & 85.0 & 78.6 & 73.1 & 63.7 & 60.9 & 31.9 & 52.9\\
+Reverse-$k$NN, refined & 89.7 & 82.7 & 73.7 & 65.2 & 57.1 & 14.5 & 33.9 & 85.9 & 79.8 & 74.0 & 64.1 & 62.4 & 14.5 & 36.6\\
+Bad hubness$^{\eta}$ & 85.4 & 78.7 & 70.1 & 60.7 & 54.9 & 20.9 & 12.9 & 78.8 & 72.9 & 68.2 & 58.3 & 56.3 & 20.4 & 13.9\\
+\midrule
+LOOCV-Banzhaf & 89.8 & 81.5 & 71.6 & 61.3 & 54.1 & 15.4 & 50.3 & 85.9 & 77.3 & 73.5 & 59.6 & 60.1 & 16.2 & 54.0\\
+Self-KNN-Shapley & 89.2 & 81.6 & 72.7 & 64.6 & 57.4 & 4.3 & 15.0 & 84.0 & 77.6 & 72.8 & 62.9 & 61.0 & 3.9 & 15.9\\
+Self-KNN-Shapley, refined & 89.9 & 82.4 & 73.2 & 65.3 & 57.4 & 4.7 & 16.9 & 85.3 & 79.0 & \underline{74.3} & 64.4 & \underline{62.7} & 4.8 & 17.6\\
+\midrule
+\JUDEX{} (ours) & \textbf{90.1} & \textbf{83.1} & \textbf{74.2} & \underline{66.4} & \textbf{58.1} & 9.5 & 24.6 & 85.7 & \underline{79.8} & 74.2 & \underline{64.6} & 62.7 & 11.1 & 29.6\\
+\JUDEX-conf (ours) & \underline{89.9} & 83.1 & 73.9 & 65.8 & 57.7 & 5.7 & 16.8 & 85.2 & 79.1 & \textbf{74.3} & 64.4 & 62.4 & 7.0 & 19.4\\
+\JUDEX$^{\eta}$ (ours) & 89.9 & \underline{83.1} & 73.7 & 65.5 & 57.4 & 5.3 & 14.5 & 85.1 & 78.9 & 73.7 & 64.3 & 62.2 & 4.7 & 14.3\\
+\JUDEX, $R=1$ (ours) & 89.8 & 82.4 & 73.0 & 65.0 & 57.0 & 9.2 & 27.4 & 85.3 & 78.6 & 72.9 & 62.7 & 61.4 & 12.0 & 31.3\\
+\JUDEX-bal (ours) & 89.9 & 83.1 & \underline{74.1} & \textbf{66.6} & \underline{58.1} & 11.0 & 26.0 & 85.5 & \textbf{80.4} & 74.1 & \textbf{65.1} & \textbf{63.1} & 12.2 & 27.4\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 90.7 & 82.4 & 72.1 & 63.0 & 56.8 & 4.8 & 20.2 & 85.3 & 79.4 & 74.2 & 63.0 & 61.8 & 5.1 & 18.2\\
+KNN-Shapley$^{\dagger\eta}$ & 90.6 & 82.2 & 71.9 & 62.7 & 56.2 & 4.1 & 17.6 & 85.1 & 79.2 & 73.9 & 63.0 & 61.7 & 4.4 & 16.6\\
+KNN-Shapley$^{\ddagger}$ & 87.7 & 82.4 & 76.1 & 71.5 & 64.5 & 11.6 & 8.9 & 82.8 & 81.3 & 80.2 & 75.7 & 73.4 & 15.6 & 7.0\\
+KNN-Shapley$^{\ddagger\eta}$ & 87.5 & 82.2 & 75.7 & 70.7 & 63.6 & 8.7 & 6.9 & 82.2 & 80.8 & 79.2 & 73.9 & 72.1 & 10.0 & 3.8\\
+\JUDEX$^{\ddagger}$ (ours) & 88.7 & 82.8 & 76.6 & 71.9 & 65.0 & 17.9 & 13.6 & 84.4 & 81.9 & 81.4 & 76.1 & 74.0 & 22.1 & 13.4\\
+\midrule
+Oracle & 91.7 & 84.4 & 75.8 & 67.7 & 59.2 & 0.0 & 0.0 & 85.6 & 81.3 & 74.4 & 67.2 & 61.9 & 0.0 & 0.0\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[h]
+\centering
+\caption{Long-tailed benchmarks: tail erosion (\% of clean rare examples removed) per setting; lower is better, and the lowest values are in bold. The methods remove different amounts of noise, so this table should be read with Fig.~\mainref{fig:curves}, which compares them at equal noise recall.}
+\label{tab:lt-te}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & C100 S20 & C100 S40 & C100 A30 & C100 Real & 20NG S20 & 20NG S40 & 20NG A30 & Avg\\
+\midrule
+No cleaning & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+\midrule
+$k$NN editing (ENN) & 41.2 & 43.0 & 46.1 & 33.2 & 40.4 & 45.0 & 42.7 & 41.7\\
+ENN, refined voters & 42.2 & 43.9 & 44.3 & 34.0 & 40.8 & 49.1 & 43.1 & 42.5\\
+Confident learning & \underline{6.8} & 15.4 & \underline{12.4} & \underline{7.1} & 10.5 & 30.1 & 19.1 & 14.5\\
+AUM & 13.4 & 13.2 & 44.1 & 11.9 & 61.9 & 66.5 & 64.8 & 39.4\\
+RoLT prototypes & 49.6 & 46.9 & 61.5 & 59.1 & 74.5 & 77.2 & 82.3 & 64.5\\
+Small-loss$^{\eta}$ & 8.5 & 15.4 & 38.6 & 21.5 & 12.1 & 18.8 & 47.5 & 23.2\\
+Data-OOB$^{\eta}$ & 19.3 & 23.3 & 31.8 & 25.3 & 27.8 & 25.9 & 29.3 & 26.1\\
+\midrule
+DROP3 & 84.0 & 82.1 & 83.8 & 81.1 & 75.4 & 76.3 & 78.9 & 80.2\\
+DROP, strict rule & \textbf{3.9} & \textbf{3.1} & \textbf{6.9} & \textbf{3.4} & \textbf{4.9} & \textbf{6.0} & \textbf{3.9} & 4.6\\
+Reverse-$k$NN rule & 43.0 & 60.7 & 48.1 & 33.4 & 47.6 & 60.8 & 50.2 & 49.1\\
+Reverse-$k$NN, refined & 33.9 & 40.5 & 36.1 & 25.0 & 35.3 & 39.7 & 34.7 & 35.0\\
+Bad hubness$^{\eta}$ & 11.4 & 15.4 & 13.9 & 10.9 & 11.7 & \underline{14.8} & 15.0 & 13.3\\
+\midrule
+LOOCV-Banzhaf & 55.1 & 43.3 & 56.1 & 46.8 & 59.1 & 44.6 & 58.4 & 51.9\\
+Self-KNN-Shapley & 17.0 & \underline{13.0} & 18.1 & 12.1 & 16.7 & 14.9 & 16.0 & 15.4\\
+Self-KNN-Shapley, refined & 18.4 & 14.3 & 21.1 & 13.7 & 17.7 & 17.8 & 17.3 & 17.2\\
+\midrule
+\JUDEX{} (ours) & 26.6 & 22.3 & 28.7 & 21.0 & 32.8 & 26.6 & 29.5 & 26.8\\
+\JUDEX-conf (ours) & 19.1 & 15.1 & 19.2 & 13.8 & 21.0 & 19.6 & 17.7 & 17.9\\
+\JUDEX$^{\eta}$ (ours) & 10.4 & 15.4 & 17.4 & 14.6 & \underline{9.8} & 19.2 & \underline{13.8} & 14.4\\
+\JUDEX, $R=1$ (ours) & 30.6 & 23.9 & 32.1 & 22.8 & 35.0 & 25.0 & 33.8 & 29.0\\
+\JUDEX-bal (ours) & 27.7 & 23.6 & 30.4 & 22.2 & 27.8 & 26.1 & 28.2 & 26.6\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 21.6 & 18.2 & 23.5 & 17.5 & 18.9 & 15.9 & 19.9 & 19.3\\
+KNN-Shapley$^{\dagger\eta}$ & 12.6 & 16.6 & 20.8 & 20.6 & 11.7 & 19.5 & 18.6 & 17.2\\
+KNN-Shapley$^{\ddagger}$ & 9.5 & 6.7 & 10.3 & 8.9 & 9.5 & 5.9 & 5.7 & 8.1\\
+KNN-Shapley$^{\ddagger\eta}$ & 5.2 & 5.4 & 8.9 & 8.2 & 4.1 & 4.2 & 3.0 & 5.6\\
+\JUDEX$^{\ddagger}$ (ours) & 14.6 & 11.6 & 14.9 & 13.0 & 14.9 & 11.9 & 13.5 & 13.5\\
+\midrule
+Oracle & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+\bottomrule
+\end{tabular}
+\end{table*}

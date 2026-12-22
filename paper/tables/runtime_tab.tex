@@ -1,0 +1,33 @@
+\begin{table}[h]
+\centering
+\caption{Wall-clock time of the cleaning step on the 50{,}000-example image benchmarks (CIFAR-10N-worst and CIFAR-100N with DINOv2, three seeds; mean seconds on a laptop RTX 3070 with no other job running). \JUDEX-conf reuses the computation of \JUDEX{}. Models: number of models trained.}
+\label{tab:runtime}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Method & Time (s) & Models\\
+\midrule
+$k$NN editing (ENN) & 0.4 & 0\\
+ENN, refined voters & 0.9 & 0\\
+Confident learning & 1.7 & 5 linear\\
+AUM & 9.7 & 2 MLPs\\
+RoLT prototypes & 1.0 & per-class GMMs\\
+Small-loss$^{\eta}$ & 0.8 & 1 MLP\\
+Data-OOB$^{\eta}$ & 6.2 & 0\\
+DROP3 & 60.1 & 0\\
+DROP, strict rule & 3.7 & 0\\
+Reverse-$k$NN rule & 0.4 & 0\\
+Reverse-$k$NN, refined & 0.8 & 0\\
+Bad hubness$^{\eta}$ & 0.4 & 0\\
+LOOCV-Banzhaf & 10.7 & 0\\
+Self-KNN-Shapley & 2.9 & 0\\
+Self-KNN-Shapley, refined & 7.0 & 0\\
+\JUDEX{} (ours) & 8.5 & 0\\
+\JUDEX, $R=1$ (ours) & 2.8 & 0\\
+\JUDEX-bal (ours) & 8.7 & 0\\
+KNN-Shapley$^{\dagger}$ & 0.1 & 0\\
+KNN-Shapley$^{\ddagger}$ & 0.1 & 0\\
+\JUDEX$^{\ddagger}$ (ours) & 9.1 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}

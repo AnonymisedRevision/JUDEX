@@ -1,0 +1,24 @@
+\begin{table}[h]
+\centering
+\caption{Iterated cleaning (Section~\mainref{sec:th-iter}): \JUDEX{} is rerun on the examples it kept, four times (DINOv2, seed 10). Removed: share of the original training set; recall: share of corrupted examples removed; clean, head and tail: share of clean, clean head and clean rare examples removed; accuracy (\%) of three learners (in-distribution) and of the regularized MLP on rare subpopulations. Round 1 is \JUDEX{}.}
+\label{tab:iter}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+Setting & Round & Removed & Recall & Clean & Head & Tail & 1-NN & Linear & Reg.\ MLP & Rare\\
+\midrule
+C100-LT real & 0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 72.9 & 88.1 & 87.4 & 71.9\\
+C100-LT real & 1 & 30.3 & 90.5 & 9.0 & 8.2 & 19.8 & 89.4 & 90.5 & 90.5 & 70.5\\
+C100-LT real & 2 & 48.8 & 95.7 & 32.3 & 35.3 & 31.9 & 88.6 & 88.9 & 88.7 & 68.3\\
+C100-LT real & 3 & 57.6 & 97.1 & 43.6 & 48.0 & 43.2 & 89.1 & 88.4 & 88.1 & 67.2\\
+C100-LT real & 4 & 61.4 & 97.6 & 48.7 & 53.7 & 48.2 & 89.5 & 87.5 & 87.6 & 67.7\\
+\midrule
+C100-LT sym 20\% & 0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 72.0 & 91.4 & 91.6 & 68.5\\
+C100-LT sym 20\% & 1 & 28.8 & 99.6 & 10.6 & 8.8 & 27.2 & 90.9 & 91.3 & 92.0 & 67.7\\
+C100-LT sym 20\% & 2 & 47.8 & 99.8 & 34.4 & 36.7 & 44.1 & 89.9 & 88.9 & 89.4 & 64.5\\
+C100-LT sym 20\% & 3 & 56.3 & 99.9 & 45.1 & 48.7 & 49.1 & 90.0 & 88.4 & 88.5 & 64.5\\
+C100-LT sym 20\% & 4 & 60.4 & 99.9 & 50.3 & 54.5 & 52.0 & 90.0 & 88.0 & 88.5 & 63.4\\
+\bottomrule
+\end{tabular}
+\end{table}

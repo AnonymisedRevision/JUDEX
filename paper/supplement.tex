@@ -1,0 +1,63 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools,bm}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\X}{\mathcal{X}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\yt}{\tilde{y}}
+\newcommand{\Yt}{\tilde{Y}}
+\newcommand{\Pt}{\tilde{P}}
+\newcommand{\ut}{\tilde{u}}
+\newcommand{\JUDEX}{{\upshape\mdseries\textsc{Judex}}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\externaldocument[M-]{main}
+\newcommand{\mainref}[1]{\ref{M-#1}}
+\linespread{1.12}
+\setlength{\belowcaptionskip}{5pt}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}
+\renewcommand{\thelemma}{S\arabic{lemma}}
+\newenvironment{restated}[1]{\begin{trivlist}\item[\hskip\labelsep\bfseries #1 (restated).]\itshape}{\end{trivlist}}
+\newcommand{\step}[1]{\par\smallskip\noindent\emph{#1}\ }
+
+\begin{document}
+\input{tables/numbers_theory}
+\input{tables/numbers_ood}
+
+\begin{center}
+{\Large\bfseries Supplementary Material for\\[3pt]
+``Fit Is Not Value: Peer-Judged Data Externalities for\\ Validation-Free Data Cleaning''}\\[10pt]
+{\large Anonymous Author(s)}\\[4pt]
+Submitted to the IEEE Transactions on Knowledge and Data Engineering
+\end{center}
+
+\bigskip
+\noindent This supplement contains the complete proofs of the results stated in the main paper (Section~\ref{sec:s-proofs}), the details of the experimental protocol (Section~\ref{sec:s-details}) and additional results (Section~\ref{sec:s-results}). Numbers without the prefix S, such as Theorem~\ref{M-thm:selfval}, equation~\eqref{M-eq:xi} or Table~\ref{M-tab:lt-main}, refer to the main paper. Equations, tables and figures of this supplement carry the prefix S. Each result is restated before its proof, so that the proofs can be read without the main paper at hand.
+
+\input{supp_proofs}
+\input{supp_details}
+\input{supp_results}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

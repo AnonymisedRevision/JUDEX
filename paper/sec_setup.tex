@@ -1,0 +1,63 @@
+\section{Fit, Externality and Peer Judging}
+\label{sec:setup}
+
+\textbf{Data and noise.} Let $\X$ be a feature space (in practice a frozen embedding space) and $[K]=\{1,\dots,K\}$ the label set. A clean distribution $P$ generates pairs $(X,Y)$. Observed labels come from a noise channel $\Pi(x)\in\R^{K\times K}$ with $\Pi_{yc}(x)=\Prob(\Yt=c\mid X=x,Y=y)$. The noise is \emph{class-conditional} if $\Pi(x)\equiv\Pi$, and \emph{symmetric with rate $\eta$} if $\Pi=(1-\eta)I+\frac{\eta}{K-1}(\one\one^\top-I)$. The training set $S=\{z_i=(x_i,\yt_i)\}_{i=1}^n$ consists of $n$ draws from the noisy law $\Pt$ of $(X,\Yt)$; the clean labels $y_i$ are not observed.
+
+\textbf{Learners and utilities.} A learning algorithm maps a finite dataset $D$ to a predictor $h_D:\X\to\Delta_K$. A utility $u(h;x,y)\in[0,1]$ scores a prediction, for example the probabilistic accuracy $h(x)_y$ or the accuracy $\one\{\argmax h(x)=y\}$. The \emph{clean population utility} of a dataset is
+\begin{equation}
+U(D)=\E_{(X,Y)\sim P}\big[u(h_D;X,Y)\big].
+\end{equation}
+Our running example, and the learner of \JUDEX{}, is a multi-resolution nearest-neighbour predictor. For a dataset $D$ and a query $x$, let $\nu_1^D(x),\nu_2^D(x),\dots$ list the elements of $D$ in decreasing order of similarity to $x$. For a set of resolutions $\cK\subset\mathbb{N}$,
+\begin{equation}
+h_D(x)_c=\sum_{\ell\ge1}a_\ell\,\one\{\yt_{\nu_\ell^D(x)}=c\},\qquad a_\ell=\frac{1}{|\cK|}\sum_{k\in\cK,\,k\ge\ell}\frac1k .
+\label{eq:mrknn}
+\end{equation}
+This is the average of the soft $k$NN predictors over $k\in\cK$, that is, a $k$NN rule with non-increasing rank weights. We use it with $u(h;x,y)=h(x)_y$.
+
+\textbf{Coalitions and semivalues.} Let $\mu$ be a probability measure on $[0,1]$. A \emph{$\mu$-coalition} of a finite index set $I$ is the random subset obtained by drawing $\rho\sim\mu$ and then including every element of $I$ independently with probability $\rho$. Averaging marginal contributions over $\mu$-coalitions gives the semivalues of cooperative game theory~\cite{dubey1981semivalues}. The choice $\mu=\mathrm{Unif}[0,1]$ gives the Shapley value~\cite{shapley1953value}, $\mu=\delta_{1/2}$ the Banzhaf value~\cite{wang2023banzhaf}, and $\mu=\delta_p$ the weighted Banzhaf values~\cite{li2023weightedbanzhaf}.
+
+\begin{definition}[Externality value]\label{def:ext}
+The (generalization) externality of training example $z_i$ is
+\begin{equation}
+\psi_i=\E_{T}\Big[\,w(|T|)\,\big(U(T\cup\{z_i\})-U(T)\big)\Big],
+\label{eq:ext}
+\end{equation}
+where $T$ is a $\mu$-coalition of $S\setminus\{z_i\}$ and $w\ge0$ is a size weight. Example $z_i$ is \emph{harmful} if $\psi_i<0$.
+\end{definition}
+
+The externality is the expected change in clean test utility caused by adding $z_i$, averaged over training contexts. With $w\equiv1$ and $T=S\setminus\{z_i\}$ it is the leave-one-out effect of $z_i$ on generalization.
+
+\begin{definition}[Fit score]\label{def:fit}
+The fit score of $z_i$ is $\phi_i=\E_T[u(h_T;x_i,\yt_i)]$, where $T$ is a $\mu$-coalition of $S\setminus\{z_i\}$.
+\end{definition}
+
+The fit score measures how well the rest of the data predict $z_i$. Data-OOB is $\phi_i$ for bootstrap coalitions~\cite{kwon2023dataoob}. Wilson editing and SimiFeat threshold $\phi_i$ for $T=S\setminus\{z_i\}$ and a $k$NN learner~\cite{wilson1972enn,zhu2022simifeat}. Confident learning thresholds a cross-fitted $\phi_i$ with the probabilistic utility~\cite{northcutt2021confident}, and small-loss selection and AUM are training-dynamics proxies of $\phi_i$~\cite{han2018coteaching,pleiss2020aum}.
+
+\begin{remark}[Two directions of one influence graph]\label{rem:decomp}
+For the predictor~\eqref{eq:mrknn} with leave-one-out neighbour lists, let $W_{ij}=a_\ell$ when $i$ is the $\ell$-th neighbour of $x_j$, and $W_{ij}=0$ otherwise. The fit of $j$ is then $\phi_j=\sum_iW_{ij}\one\{\yt_i=\yt_j\}$, the agreement on the edges that point to $j$. The agreement on the edges that leave $i$, $\sum_jW_{ij}\one\{\yt_i=\yt_j\}$, is the positive part of the externality of $i$, from which Lemma~\ref{lem:closed} below subtracts a counterfactual baseline. Summed over all examples, the two totals are equal: fit and externality are the in-degree and the out-degree of the same agreement-weighted graph. They differ, example by example, exactly where the forward and the reverse neighbourhood of an example differ, and Lemma~\ref{lem:asym} shows that this is the situation of rare subpopulations. For a general learner, the two notions also add up to different things: the average fit is a cross-validated accuracy, whereas the externalities with $\mu=\mathrm{Unif}[0,1]$ and $w\equiv1$ are Shapley values that add up to $U(S)-U(\emptyset)$.
+\end{remark}
+
+\textbf{Peer judging.} The externality~\eqref{eq:ext} involves the unknown clean distribution. We estimate it by letting the training examples judge each other, with one rule: no example ever judges a predictor that was trained on it.
+
+\begin{definition}[Peer-judged externality]\label{def:pje}
+Draw a $\mu$-coalition $T$ of the whole index set $[n]$ and let $J=[n]\setminus T$ be the \emph{jury}. For $i\in T$, the per-coalition externality is
+\begin{equation}
+\xi_i(T)=\frac{1}{n}\sum_{j\in J}\omega_j\Big[\ut\big(h_T;x_j,\yt_j\big)-\ut\big(h_{T\setminus\{i\}};x_j,\yt_j\big)\Big],
+\label{eq:xi}
+\end{equation}
+with juror weights $\omega_j\ge0$ and a judging utility $\ut$. The peer-judged externality $\hat\psi_i$ is the average of $\xi_i(T_m)$ over the coalitions $T_m\ni i$ among $M$ independent draws.
+\end{definition}
+
+Each juror evaluates, on its own label, two predictors that were trained without it, so no example influences its own evaluation. The example $z_i$ does not judge its own externality either. This exclusion of the self-term distinguishes~\eqref{eq:xi} from validation-free utilities that evaluate a coalition by cross-validation inside the coalition~\cite{jahagirdar2024validationfree}, whose marginal contributions contain the fit score of $z_i$. For the predictor~\eqref{eq:mrknn}, every term of~\eqref{eq:xi} has a closed form.
+
+\begin{lemma}[Closed-form marginal contributions]\label{lem:closed}
+If $i=\nu_\ell^T(x_j)$, then
+\begin{multline}
+u(h_T;z_j)-u(h_{T\setminus\{i\}};z_j)\\
+=\frac{1}{|\cK|}\sum_{k\in\cK,\,k\ge\ell}\frac{\one\{\yt_i=\yt_j\}-\one\{\yt_{\nu_{k+1}^T(x_j)}=\yt_j\}}{k},
+\label{eq:closed}
+\end{multline}
+and the contribution is zero if $\ell>\max\cK$. Each bracket lies in $\{-1,0,1\}$, so the contribution is at most $a_\ell$ in absolute value.
+\end{lemma}
+
+\emph{Proof sketch.} Removing $i$ moves every later neighbour up by one rank. For each resolution $k\ge\ell$, the top-$k$ set loses $i$ and gains the $(k+1)$-th neighbour, which we call the \emph{displaced} example.

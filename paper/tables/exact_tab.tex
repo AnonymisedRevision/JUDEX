@@ -1,0 +1,46 @@
+\begin{table}[h]
+\centering
+\caption{Exact probabilities of the events of Theorem~\mainref{thm:separation} (leave-one-out family, $\cK=\{3,10,30\}$, symmetric noise, $2\times10^5$ draws) and the bounds of the theorem in parentheses (--: the bound does not apply, $k<2m$). Keep: a clean member of a rare group of $m$ examples is kept by the sign rule. $k$NN editing: the same member is removed by editing with $k$ neighbours. Last row: a corrupted head example is removed by the sign rule.}
+\label{tab:exact}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\emph{$K=20$, $\eta=0.2$}}\\
+$m$ & 2 & 3 & 4 & 6 & 8 & 14\\
+\midrule
+\JUDEX{} sign rule keeps & 0.984 (0.235) & 0.989 (0.379) & 0.995 (0.475) & 0.999 (0.228) & 1.000 (0.252) & 1.000 (0.130)\\
+$k$NN editing ($k=3$) removes & 0.713 (--) & 0.207 (--) & 0.074 (--) & 0.073 (--) & 0.074 (--) & 0.074 (--)\\
+$k$NN editing ($k=10$) removes & 1.000 (0.864) & 0.997 (0.674) & 0.970 (0.393) & 0.350 (--) & 0.009 (--) & 0.000 (--)\\
+$k$NN editing ($k=30$) removes & 1.000 (1.000) & 1.000 (0.999) & 1.000 (0.997) & 1.000 (0.984) & 1.000 (0.930) & 0.871 (0.153)\\
+Corrupted head removed & \multicolumn{6}{c}{1.000 (0.859)}\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{$K=20$, $\eta=0.4$}}\\
+$m$ & 2 & 3 & 4 & 6 & 8 & 14\\
+\midrule
+\JUDEX{} sign rule keeps & 0.957 (0.131) & 0.964 (0.222) & 0.977 (0.288) & 0.986 (0.165) & 0.993 (0.216) & 0.995 (0.166)\\
+$k$NN editing ($k=3$) removes & 0.619 (--) & 0.407 (--) & 0.263 (--) & 0.261 (--) & 0.260 (--) & 0.261 (--)\\
+$k$NN editing ($k=10$) removes & 0.993 (0.658) & 0.963 (0.453) & 0.869 (0.235) & 0.404 (--) & 0.071 (--) & 0.006 (--)\\
+$k$NN editing ($k=30$) removes & 1.000 (0.987) & 1.000 (0.977) & 1.000 (0.960) & 1.000 (0.893) & 0.998 (0.761) & 0.734 (0.086)\\
+Corrupted head removed & \multicolumn{6}{c}{0.995 (0.447)}\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{$K=5$, $\eta=0.2$}}\\
+$m$ & 2 & 3 & 4 & 6 & 8 & 14\\
+\midrule
+\JUDEX{} sign rule keeps & 0.929 (0.200) & 0.953 (0.327) & 0.976 (0.415) & 0.989 (0.184) & 0.996 (0.381) & 0.996 (0.155)\\
+$k$NN editing ($k=3$) removes & 0.717 (--) & 0.230 (--) & 0.080 (--) & 0.080 (--) & 0.081 (--) & 0.081 (--)\\
+$k$NN editing ($k=10$) removes & 0.997 (0.835) & 0.984 (0.637) & 0.929 (0.362) & 0.378 (--) & 0.037 (--) & 0.001 (--)\\
+$k$NN editing ($k=30$) removes & 1.000 (0.999) & 1.000 (0.998) & 1.000 (0.995) & 1.000 (0.976) & 1.000 (0.909) & 0.809 (0.139)\\
+Corrupted head removed & \multicolumn{6}{c}{0.999 (0.829)}\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{$K=5$, $\eta=0.4$}}\\
+$m$ & 2 & 3 & 4 & 6 & 8 & 14\\
+\midrule
+\JUDEX{} sign rule keeps & 0.825 (0.085) & 0.875 (0.146) & 0.903 (0.192) & 0.939 (0.104) & 0.949 (0.173) & 0.969 (0.115)\\
+$k$NN editing ($k=3$) removes & 0.632 (--) & 0.431 (--) & 0.278 (--) & 0.280 (--) & 0.282 (--) & 0.279 (--)\\
+$k$NN editing ($k=10$) removes & 0.955 (0.551) & 0.898 (0.362) & 0.795 (0.181) & 0.464 (--) & 0.187 (--) & 0.041 (--)\\
+$k$NN editing ($k=30$) removes & 1.000 (0.962) & 0.999 (0.940) & 0.999 (0.909) & 0.994 (0.811) & 0.978 (0.656) & 0.668 (0.064)\\
+Corrupted head removed & \multicolumn{6}{c}{0.957 (0.357)}\\
+\bottomrule
+\end{tabular}
+\end{table}

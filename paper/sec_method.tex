@@ -1,0 +1,42 @@
+\section{The \JUDEX{} Framework}
+\label{sec:method}
+
+\JUDEX{} computes peer-judged externalities for the multi-resolution nearest-neighbour predictor~\eqref{eq:mrknn} on a frozen representation. We chose this predictor for two reasons. First, Lemma~\ref{lem:closed} gives the contribution of \emph{every} player to \emph{every} juror in closed form, so all $n$ externalities follow from one neighbour search per coalition, without retraining. Second, nearest-neighbour predictors on foundation-model embeddings are faithful proxies of how over-parameterized models propagate a memorized label to nearby inputs~\cite{feldman2020memorize,bahri2020deepknn}. The cleaned dataset can then be used to train any downstream model.
+
+\begin{algorithm}[t]
+\caption{\JUDEX{}: jury-based data externalities}
+\label{alg:judex}
+\begin{algorithmic}[1]
+\Require embeddings $\{x_i\}_{i=1}^n$, labels $\{\yt_i\}$; resolutions $\cK$; coalition law $\mu$; coalitions per round $M$; jury rounds $R$
+\State $\omega_j\gets1$ for all $j$
+\For{$r=1,\dots,R$}
+  \State $s_i\gets0,\ c_i\gets0$ for all $i$
+  \For{$m=1,\dots,M$}
+    \State draw $\rho\sim\mu$; $T\gets\{i:\,U_i<\rho\}$ with $U_i\sim\mathrm{Unif}[0,1]$; $J\gets[n]\setminus T$
+    \State for every juror $j\in J$: $\nu_1(x_j),\dots,\nu_{k_{\max}+1}(x_j)\gets$ nearest neighbours of $x_j$ in $T$
+    \For{$j\in J$, $k\in\cK$, $\ell\le k$}
+      \State $i\gets\nu_\ell(x_j)$; \ $s_i\mathrel{+}=\frac{\omega_j}{k}\big(\one\{\yt_i=\yt_j\}-\one\{\yt_{\nu_{k+1}(x_j)}=\yt_j\}\big)$
+    \EndFor
+    \State $c_i\gets c_i+1$ for all $i\in T$
+  \EndFor
+  \State $\hat\psi_i\gets s_i/c_i$ for all $i$ \Comment{peer-judged externality}
+  \State $\omega_j\gets\one\{\hat\psi_j\ge0\}$ for all $j$ \Comment{refined jury}
+\EndFor
+\State \Return $\hat\psi$ and the cleaned set $\{z_i:\hat\psi_i\ge0\}$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Algorithm.} Algorithm~\ref{alg:judex} summarizes the procedure. In each coalition, the $k_{\max}{+}1$ nearest neighbours of every juror among the players are computed once. The closed form~\eqref{eq:closed} then passes every juror's credit and blame to the players it relies on. Summing over jurors and averaging over coalitions implements Definition~\ref{def:pje} up to the constant $1/(n|\cK|)$, which does not affect signs. After each round, the jury is restricted to the examples with non-negative externality (Section~\ref{sec:th-refined}); the players are always the full dataset.
+
+\textbf{Design choices.} The theory motivates each choice, and the development runs of Section~\ref{sec:exp-setup} confirmed them.
+\begin{itemize}[leftmargin=*]
+\item \emph{Multi-resolution utility}, $\cK=\{3,10,30\}$. Small $k$ captures memorization-level effects, as in a 1-NN-like interpolating model, and large $k$ supplies many jurors in dense regions. Lemma~\ref{lem:asym} protects a rare group at every resolution at which it is isolated, so the averaged predictor inherits this protection where it holds.
+\item \emph{Coalition law}, $\rho\sim\mathrm{Unif}[0.2,0.8]$, a truncated Shapley value. Coalition averaging removes \emph{masking}: in the leave-one-out game an example hidden behind a near-duplicate has zero marginal contribution, whereas in random coalitions it is often pivotal. Truncation avoids near-empty coalitions, which inflate KNN-Shapley values~\cite{jia2019knnshapley}, and near-full coalitions, which bring masking back.
+\item \emph{Decision rule}: remove $z_i$ if and only if $\hat\psi_i<0$, the sign of the estimated effect on generalization. An example that nobody relies on is kept. An optional confidence variant, \JUDEX-conf, removes only the examples with $\hat\psi_i<-2\,\widehat{\mathrm{se}}_i$, where $\widehat{\mathrm{se}}_i$ is the standard error across coalitions.
+\item \emph{Jury}: $R=3$ rounds of refinement and $M=32$ coalitions per round. Juror weights also set the target distribution (Theorem~\ref{thm:selfval}). \JUDEX-bal weights the jurors so that every $k$-means cluster of about 200 examples carries the same total weight, a label-free proxy for subpopulation balance. When a small clean sample of the deployment distribution is available, \JUDEX$^\ddagger$ adds it to the jury with the same total weight as the training jurors.
+\item \emph{Representation}: any frozen embedding (for tabular data, standardized features with a constant coordinate appended before normalizing).
+\end{itemize}
+
+\textbf{Complexity and scaling.} A round costs $M$ neighbour searches of about $(1-\bar\rho)n$ jurors among about $\bar\rho n$ players, that is, $O(M\bar\rho(1-\bar\rho)n^2d)$ time with exact search in dimension $d$. Credit assignment adds $O(Mn\sum_{k\in\cK}k)$ time, and memory is $O(n\,k_{\max})$. For large $n$, one global neighbour graph suffices. The $k_{\max}+1$ nearest players of a juror are the first players in its list of $L$ nearest neighbours, so a single list per example, computed once exactly or with an approximate index such as NN-descent~\cite{dong2011nndescent}, serves every coalition. Each coalition then costs $O(nL)$ memory operations. With $\rho\ge0.2$ and $L=256$, a juror finds fewer than $k_{\max}+1=31$ players in its list with probability below $10^{-3}$, and a missing neighbour simply contributes nothing. Section~\ref{sec:exp-ablation} measures this version on 401{,}848 examples.
+
+\textbf{Beyond nearest neighbours.} Theorem~\ref{thm:selfval} holds for any learner. With a parametric learner, the difference in~\eqref{eq:xi} can be estimated by retraining on random coalitions~\cite{wang2023banzhaf} or approximated by influence functions on the jurors~\cite{koh2017influence}, but only the nearest-neighbour version gives all externalities exactly and at once.

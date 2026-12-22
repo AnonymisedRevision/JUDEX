@@ -1,0 +1,57 @@
+\begin{table}[h]
+\centering
+\caption{Further checks of Section~\mainref{sec:exp-theory} (seed 10, test half). Oracle: ratio of the oracle jury for corrupted and clean examples (Proposition~\mainref{prop:oracle} predicts $1-\eta$). Jury: share of clean jurors dropped and of corrupted jurors kept by the refined jury, and sign agreement of the refined and oracle estimates. $r$: within-group correlation for corrupted and clean rare examples. Harmful rare: share of clean rare examples whose test-set externality is negative under the in-distribution and the balanced target. P/R rare: precision and recall of the clean rare examples the raw jury calls harmful (in-distribution target). Empty: examples with an empty audience, and the share of them that are corrupted.}
+\label{tab:selfval-more}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Setting & Enc. & Oracle & Jury: drop/keep/sign & $r$: corr./rare & Harmful rare & P/R rare & Empty\\
+\midrule
+C100-LT, sym 20\% & DINOv2 & 0.78/0.79 & 0.10/0.01/0.98 & 0.79/0.69 & 0.20/0.07 & 0.58/0.80 & 17 (0.18)\\
+C100-LT, sym 20\% & CLIP & 0.78/0.77 & 0.14/0.03/0.97 & 0.82/0.72 & 0.29/0.13 & 0.59/0.80 & 229 (0.18)\\
+C100-LT, sym 40\% & DINOv2 & 0.59/0.59 & 0.07/0.02/0.99 & 0.76/0.71 & 0.15/0.04 & 0.49/0.74 & 23 (0.43)\\
+C100-LT, asym 30\% & DINOv2 & 0.69/0.69 & 0.10/0.07/0.96 & 0.65/0.64 & 0.18/0.06 & 0.48/0.84 & 20 (0.25)\\
+C100-LT, asym 30\% & CLIP & 0.68/0.68 & 0.15/0.13/0.94 & 0.68/0.64 & 0.29/0.13 & 0.52/0.71 & 226 (0.27)\\
+C100-LT, real & DINOv2 & 0.70/0.71 & 0.09/0.10/0.96 & 0.71/0.69 & 0.16/0.06 & 0.48/0.57 & 25 (0.24)\\
+C100-LT, real & CLIP & 0.74/0.75 & 0.11/0.17/0.96 & 0.79/0.61 & 0.24/0.09 & 0.62/0.71 & 253 (0.32)\\
+20NG-LT, sym 20\% & MPNet & 0.85/0.89 & 0.13/0.04/0.97 & 0.81/0.84 & 0.17/0.04 & 0.64/0.88 & 0 (0.00)\\
+20NG-LT, asym 30\% & MPNet & 0.72/0.76 & 0.11/0.08/0.96 & 0.63/0.87 & 0.17/0.03 & 0.58/1.00 & 1 (1.00)\\
+CIFAR-10, sym 40\% & DINOv2 & 0.60/0.60 & 0.03/0.01/0.99 & 0.74/-- & -- & -- & 128 (0.35)\\
+CIFAR-10, flips & DINOv2 & 0.61/0.61 & 0.13/0.13/0.92 & 0.49/-- & -- & -- & 6191 (0.00)\\
+CIFAR-10N, worst & DINOv2 & 0.60/0.60 & 0.03/0.11/0.96 & 0.70/-- & -- & -- & 137 (0.43)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Density asymmetry (Lemma~\mainref{lem:asym}) on every long-tailed setting (seed 10): purity of the forward and the reverse 10-neighbourhoods of clean examples, by subclass tier (0: largest, 4: rarest), with clean labels and, as a label-free diagnostic, with the observed noisy labels. Entries: forward/reverse.}
+\label{tab:asym}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Setting & Labels & Tier 0 & Tier 1 & Tier 2 & Tier 3 & Tier 4\\
+\midrule
+C100-LT, sym 20\% (DINOv2) & clean & 0.92/0.86 & 0.83/0.80 & 0.74/0.76 & 0.59/0.65 & 0.56/0.64\\
+C100-LT, sym 20\% (DINOv2) & noisy & 0.74/0.69 & 0.66/0.64 & 0.60/0.62 & 0.47/0.52 & 0.47/0.52\\
+C100-LT, sym 20\% (CLIP) & clean & 0.79/0.79 & 0.67/0.72 & 0.60/0.70 & 0.41/0.53 & 0.48/0.59\\
+C100-LT, sym 20\% (CLIP) & noisy & 0.64/0.63 & 0.54/0.58 & 0.48/0.56 & 0.33/0.42 & 0.39/0.49\\
+C100-LT, sym 40\% (DINOv2) & clean & 0.92/0.86 & 0.83/0.81 & 0.74/0.77 & 0.60/0.67 & 0.56/0.63\\
+C100-LT, sym 40\% (DINOv2) & noisy & 0.55/0.52 & 0.51/0.49 & 0.46/0.46 & 0.38/0.42 & 0.31/0.32\\
+C100-LT, asym 30\% (DINOv2) & clean & 0.92/0.86 & 0.83/0.80 & 0.74/0.76 & 0.60/0.66 & 0.58/0.64\\
+C100-LT, asym 30\% (DINOv2) & noisy & 0.65/0.61 & 0.59/0.57 & 0.56/0.56 & 0.45/0.49 & 0.47/0.46\\
+C100-LT, asym 30\% (CLIP) & clean & 0.79/0.79 & 0.67/0.72 & 0.60/0.70 & 0.41/0.54 & 0.51/0.63\\
+C100-LT, asym 30\% (CLIP) & noisy & 0.57/0.57 & 0.49/0.53 & 0.45/0.54 & 0.33/0.41 & 0.40/0.50\\
+C100-LT, real (DINOv2) & clean & 0.94/0.89 & 0.88/0.84 & 0.78/0.79 & 0.62/0.69 & 0.57/0.71\\
+C100-LT, real (DINOv2) & noisy & 0.78/0.71 & 0.74/0.67 & 0.68/0.68 & 0.54/0.58 & 0.56/0.63\\
+C100-LT, real (CLIP) & clean & 0.83/0.83 & 0.73/0.78 & 0.65/0.75 & 0.46/0.59 & 0.55/0.67\\
+C100-LT, real (CLIP) & noisy & 0.70/0.69 & 0.63/0.66 & 0.59/0.67 & 0.41/0.55 & 0.52/0.65\\
+20NG-LT, sym 20\% (MPNet) & clean & 0.85/0.79 & 0.73/0.73 & 0.73/0.74 & 0.65/0.73 & 0.57/0.65\\
+20NG-LT, sym 20\% (MPNet) & noisy & 0.68/0.65 & 0.61/0.61 & 0.61/0.63 & 0.53/0.59 & 0.47/0.59\\
+20NG-LT, asym 30\% (MPNet) & clean & 0.85/0.79 & 0.73/0.74 & 0.76/0.76 & 0.64/0.71 & 0.60/0.73\\
+20NG-LT, asym 30\% (MPNet) & noisy & 0.61/0.58 & 0.55/0.54 & 0.58/0.58 & 0.46/0.54 & 0.41/0.62\\
+\bottomrule
+\end{tabular}
+\end{table}

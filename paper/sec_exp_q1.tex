@@ -1,0 +1,19 @@
+\subsection{Q1: Peer juries estimate test-set externalities}
+\label{sec:exp-theory}
+
+\input{tables/selfval_tab}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_selfval.pdf}
+\caption{Peer-judged versus test-set externalities on CIFAR-100-LT (DINOv2, seed 10, 4{,}000 random training examples). (a) Symmetric noise: the raw jury follows the slope $\kappa$ of Corollary~\ref{cor:noisy}(b). (b) Asymmetric noise: the raw jury is biased, and the refined jury moves toward the oracle-jury slope $1-\eta$ of Proposition~\ref{prop:oracle}. (c) Density asymmetry (Lemma~\ref{lem:asym}): purity of forward and reverse 10-neighbourhoods of clean examples by subclass tier, averaged over the nine long-tailed settings of Table~\ref{tab:selfval} (bands: range). Forward purity collapses for rare subclasses, reverse purity much less; the noisy labels alone show the same ordering.}
+\label{fig:selfval}
+\end{figure*}
+
+Table~\ref{tab:selfval} compares, on the same coalitions, the externality judged by the noisy training jury with the externality judged by the clean test half. Under symmetric noise, the ratio of the two matches the predicted attenuation $\kappa$ for corrupted and for clean examples, within $0.03$ on CIFAR-100-LT and CIFAR-10, for $K=10$ and $20$ classes, both noise levels and both image encoders. On 20NG-LT, with only 2{,}393 training documents, the clean ratio ($0.85$) lies above $\kappa=0.75$. Clean rare examples, which have few jurors and small externalities, depart from the prediction ($0.54$ to $0.77$).
+
+Under asymmetric noise the raw jury is strongly biased (ratios $0.34$ to $0.49$), as Corollary~\ref{cor:noisy}(c) warns: corrupted jurors vote for the same wrong class. Refinement removes most of this bias (clean ratios $0.64$ to $0.74$ against the oracle value $0.70$; Fig.~\ref{fig:selfval}(b)), and the bound of Proposition~\ref{prop:refined} certifies the sign of $69$ to $77\%$ of the examples. The hardest case is CIFAR-10 with class flips, which corrupt 40\% of five classes into their visual neighbours: refinement raises the ratio from $0.22$ to $0.52$ but certifies only $42\%$ of the signs.
+
+Across all settings, peer-judged and test-set externalities correlate at $r=\THrmin$ to $\THrmax$ and agree in sign for \THsignmin{} to \THsignmax{} of the examples. Within clean examples the agreement is weaker ($r=\THrcleanmin$ to $\THrcleanmax$). Of the clean examples that the jury calls harmful, a share of \THPmin{} to \THPmax{} is harmful on the test set, so the verdict on an individual clean example is uncertain, as Proposition~\ref{prop:sign} predicts. The jury's target is the training distribution: \THhrindmin{} to \THhrindmax\% of the clean rare examples have a negative in-distribution test-set externality, but only \THhrbalmin{} to \THhrbalmax\% under the balanced target (Table~\ref{S-tab:selfval-more}).
+
+Fig.~\ref{fig:selfval}(c) confirms the density asymmetry: for the two rarest tiers, reverse neighbourhoods are purer than forward ones in all nine long-tailed settings (Table~\ref{S-tab:asym}), although on 20NG-LT the rarest tier shows it in only three of five seeds (Table~\ref{S-tab:ngseeds}). The ordering is also visible with the noisy labels alone, a label-free check of whether the tail protection can be expected on a new representation.

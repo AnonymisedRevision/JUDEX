@@ -1,0 +1,38 @@
+\begin{table*}[h]
+\centering
+\caption{AlleNoise (401{,}848 training titles, 5{,}692 classes, 14.7\% of the labels wrong; one run). Share of the training set removed, precision and recall of the removed set, AUROC of the score, tail and head erosion (\%), accuracy (\%) of the three learners, accuracy of the regularized MLP on the classes with fewer than 30 training titles, and time of the cleaning step (s, no other job on the GPU). Methods with the superscript $\eta$ receive the true noise rate. Best and second best non-privileged accuracies in bold and underlined; no cleaning is shown for reference.}
+\label{tab:allenoise}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{@{}lccccccccccr@{}}
+\toprule
+Method & Removed & Precision & Recall & AUROC & Tail & Head & 1-NN & Linear & Reg.\ MLP & Rare & Time\\
+\midrule
+No cleaning & 0.0 & -- & -- & -- & -- & -- & 58.6 & 58.5 & 56.9 & 37.6 & --\\
+\midrule
+$k$NN editing (ENN) & 39.7 & 16.2 & 43.5 & 0.52 & 77.2 & 24.0 & 53.6 & 52.9 & 52.0 & 17.0 & 34\\
+ENN, refined voters & 39.1 & 15.4 & 41.0 & 0.50 & 76.0 & 24.4 & 52.4 & 52.4 & 51.6 & 16.9 & 84\\
+Confident learning & 44.3 & 16.0 & 48.0 & 0.55 & 65.3 & 33.8 & 55.5 & 54.9 & 52.8 & 24.7 & 162\\
+AUM & 9.2 & 16.3 & 10.2 & 0.52 & 1.2 & 11.8 & \textbf{58.9} & \textbf{58.6} & \textbf{56.7} & \textbf{37.4} & 433\\
+Small-loss$^{\eta}$ & 14.7 & 17.3 & 17.3 & 0.54 & 10.7 & 12.5 & 58.4 & \underline{58.3} & \underline{56.2} & \underline{36.8} & 32\\
+Data-OOB$^{\eta}$ & 14.7 & 16.5 & 16.5 & 0.53 & 25.4 & 9.1 & 57.3 & 57.2 & 55.5 & 32.4 & 553\\
+\midrule
+Reverse-$k$NN rule & 47.6 & 15.1 & 48.9 & 0.51 & 75.9 & 34.1 & 53.6 & 52.8 & 51.3 & 18.7 & 33\\
+Reverse-$k$NN, refined & 48.8 & 15.7 & 52.0 & 0.53 & 83.0 & 33.4 & 50.8 & 50.7 & 49.3 & 12.0 & 69\\
+Bad hubness$^{\eta}$ & 14.7 & 18.0 & 18.0 & 0.55 & 20.1 & 10.2 & 58.0 & 57.5 & 56.0 & 34.0 & 33\\
+\midrule
+LOOCV-Banzhaf & 45.0 & 15.3 & 46.7 & 0.51 & 81.4 & 29.6 & 52.3 & 51.9 & 50.8 & 15.6 & 1006\\
+Self-KNN-Shapley & 22.3 & 16.3 & 24.7 & 0.53 & 42.5 & 13.3 & 57.9 & 56.7 & 55.5 & 30.5 & 203\\
+Self-KNN-Shapley, refined & 25.6 & 16.3 & 28.4 & 0.53 & 47.0 & 15.8 & 56.7 & 55.7 & 54.5 & 28.8 & 515\\
+\midrule
+\JUDEX{} (ours) & 29.5 & 14.8 & 29.6 & 0.48 & 43.0 & 25.5 & 57.2 & 56.6 & 55.1 & 29.8 & 42\\
+\JUDEX$^{\eta}$ (ours) & 14.7 & 16.6 & 16.6 & 0.48 & 21.7 & 11.7 & \underline{58.9} & 57.8 & 56.1 & 33.7 & 42\\
+\JUDEX, $R=1$ (ours) & 26.6 & 14.6 & 26.3 & 0.47 & 39.4 & 22.7 & 57.9 & 57.0 & 55.5 & 31.3 & 37\\
+\midrule
+KNN-Shapley$^{\dagger}$ & 62.1 & 21.1 & 88.8 & 0.66 & 96.8 & 32.2 & 38.1 & 38.2 & 37.8 & 1.9 & 1\\
+KNN-Shapley$^{\dagger\eta}$ & 14.7 & 20.3 & 20.3 & 0.66 & 14.0 & 11.4 & 56.9 & 57.1 & 55.6 & 34.3 & 1\\
+\midrule
+Oracle & 14.7 & 100.0 & 100.0 & 1.00 & 0.0 & 0.0 & 63.0 & 63.0 & 60.7 & 38.7 & --\\
+\bottomrule
+\end{tabular}
+\end{table*}

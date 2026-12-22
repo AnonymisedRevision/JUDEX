@@ -1,0 +1,16 @@
+\begin{table}[h]
+\centering
+\caption{The 2-D illustration of Fig.~\mainref{fig:toy} over 20 data seeds: mean noise recall, mean number of rare points removed (of 8) and number of whole rare groups removed (two groups per run).}
+\label{tab:toy}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Runs & Noise recall & Rare points removed & Rare groups removed\\
+\midrule
+$k$NN editing ($k=10$) & 20 & 0.972 & 5.15 & 22 of 40\\
+reverse-$k$NN rule ($k=10$) & 20 & 0.958 & 0.45 & 0 of 40\\
+reverse-$k$NN rule, refined & 20 & 0.963 & 0.35 & 1 of 40\\
+\JUDEX{} (three coalition seeds) & 60 & 0.979 & 0.88 & 9 of 120\\
+\bottomrule
+\end{tabular}
+\end{table}

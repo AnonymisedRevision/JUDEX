@@ -1,0 +1,61 @@
+\section{Additional results}
+\label{sec:s-results}
+
+\textbf{Development runs.} Table~\ref{tab:tuning} lists every configuration tried during development.
+
+\InputIfFileExists{tables/tuning_tab}{}{}
+
+\textbf{Theory checks.} Table~\ref{tab:selfval-more} complements Table~\mainref{tab:selfval}, and Table~\ref{tab:asym} gives the density asymmetry per setting. On 20NG-LT (Table~\ref{tab:ngseeds}), the second-rarest tier shows the asymmetry in every seed and for both encoders, but the rarest tier, whose subclasses have three to seven training documents, does so only in three of five seeds and by small margins.
+
+\InputIfFileExists{tables/selfval_more}{}{}
+\InputIfFileExists{tables/ngseeds_tab}{}{}
+
+\textbf{The 2-D illustration over seeds.} Table~\ref{tab:toy} repeats the example of Fig.~\mainref{fig:toy} over 20 data seeds.
+
+\InputIfFileExists{tables/toy_tab}{}{}
+
+\textbf{Iterated cleaning.} Table~\ref{tab:iter} reruns \JUDEX{} on the examples it kept.
+
+\InputIfFileExists{tables/iter_tab}{}{}
+
+\textbf{What the jury sees.} On CIFAR-100-LT with real noise (DINOv2, seed 10), 257 training images are clean members of rare subclasses. $k$NN editing and \JUDEX{} agree on 188 of them: 150 are kept and 38 removed by both. The 56 images that only $k$NN editing removes have impure forward neighbourhoods (on average 0.39 of their 10 nearest neighbours share their clean label) but purer reverse neighbourhoods (0.67 of the examples that list them share it), and a positive externality. The 13 images that only \JUDEX{} removes show the opposite pattern (0.62 and 0.45), and the 38 removed by both are foreign in both directions (0.13 and 0.16). Fig.~\ref{fig:qual} shows six random images of each kind and six random corrupted images that \JUDEX{} removes.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_qual.pdf}
+\caption{CIFAR-100-LT with real CIFAR-100N noise (DINOv2, seed 10), random examples. Top: clean images of rare subclasses (superclass label, subclass in parentheses) that $k$NN editing removes and \JUDEX{} keeps. Middle: clean rare images that \JUDEX{} removes and $k$NN editing keeps. Bottom: corrupted images that \JUDEX{} removes, with the given (human) label and the true label.}
+\label{fig:qual}
+\end{figure}
+
+
+\textbf{Long-tailed benchmarks per setting.} Tables~\ref{tab:lt-ind} to~\ref{tab:lt-te} give the results behind Table~\mainref{tab:lt-main} per setting and, in Table~\ref{tab:lt-tiers}, per subpopulation tier. Fig.~\ref{fig:curves-all} shows the threshold-free curves of every setting.
+
+\InputIfFileExists{tables/lt_supp}{}{}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_curves_all.pdf}
+\caption{Tail erosion against noise recall for every long-tailed setting and encoder (mean over seeds), as in Fig.~\mainref{fig:curves}.}
+\label{fig:curves-all}
+\end{figure*}
+
+\textbf{Standard and tabular benchmarks per setting.} Tables~\ref{tab:std-full} and~\ref{tab:tab-full} and the tables that follow them give the per-setting results behind Table~\mainref{tab:std-main}.
+
+\InputIfFileExists{tables/std_supp}{}{}
+
+\textbf{AlleNoise in detail.} Table~\ref{tab:allenoise} gives the detection quality behind the AlleNoise columns of Table~\mainref{tab:std-main}. No cleaner without clean labels separates the corrupted titles from the clean ones: every precision is within a few points of the noise rate, and the AUROC of every score lies between 0.47 and 0.55. Removing examples at the base rate amounts to discarding training data at random, so the methods that remove least lose least. Clean labels help only a little. KNN-Shapley$^\dagger$ reaches an AUROC of 0.66, but its 1{,}000 clean titles cover few of the 5{,}692 classes, and its sign rule discards almost all rare classes.
+
+\InputIfFileExists{tables/allenoise_tab}{}{}
+
+\textbf{Statistical tests.} Table~\ref{tab:stats} compares \JUDEX{} with the strongest baselines at the level of cells.
+
+\InputIfFileExists{tables/stats_tab}{}{}
+
+\textbf{Out-of-distribution junk.} Table~\ref{tab:ood} adds junk with random labels to CIFAR-100-LT. An isolated junk example would be kept by the sign rule, but junk rarely has an empty audience (\OODemptymin\% to \OODemptymax\% of it does). What matters is who sits in its jury. Junk near the data is judged by in-distribution jurors, and \JUDEX{} removes most of it (\OODjnear\% for CIFAR-10 images). Junk far from the data forms its own clusters, whose members judge each other. Their labels are random, so a junk example helps another as often as it harms it, relative to the neighbour that it displaces. Its expected externality is close to zero, and the sign rule keeps a large part of it: \JUDEX{} removes \OODjfar\% of the MNIST digits and \OODjnoise\% of the noise images. Rules based on forward agreement, such as $k$NN editing and LOOCV-Banzhaf, and the refined reverse-$k$NN rule remove more than nine tenths of all three kinds. Accuracy does not suffer, because real test points rarely rely on this junk, but a cleaner that must also remove foreign examples should combine \JUDEX{} with an out-of-distribution filter.
+
+\InputIfFileExists{tables/ood_tab}{}{}
+
+\textbf{Runtime and scalability.} Table~\ref{tab:runtime} lists the time of every cleaner, and Table~\ref{tab:scale} the scalability of \JUDEX{} on AlleNoise.
+
+\InputIfFileExists{tables/runtime_tab}{}{}
+\InputIfFileExists{tables/scale_tab}{}{}
